@@ -175,4 +175,30 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
       return Left<String, ServicesPackage>(LocaleKeys.error_happened.tr());
     }
   }
+
+  /// Delete services package and return list of affected items.
+  /// Returns empty list as packages don't have dependents (for future support).
+  Future<Either<String, List<String>>> deletePackage({
+    required ServicesPackage servicesPackage,
+  }) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    return _servicesRepository.deletePackage(servicesPackage.id).then(
+      (Either<ApiException, List<String>> value) => value.fold(
+        (ApiException l) {
+          emit(state.copyWith(requestStatus: RequestStatus.failure));
+          return Left<String, List<String>>(l.message);
+        },
+        (List<String> affectedItems) {
+          emit(state.copyWith(requestStatus: RequestStatus.success));
+          GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+            StaleKey.packages,
+            StaleKey.home,
+            StaleKey.reservationManagement,
+          ]);
+          return Right<String, List<String>>(affectedItems);
+        },
+      ),
+    );
+  }
 }

@@ -7,7 +7,6 @@ import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
-import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -17,7 +16,6 @@ import 'package:salon_template/data/models/reports/users_salon_orders_totals_res
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
-import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/home/models/promo_resource.dart';
@@ -62,7 +60,6 @@ class HomeCubit extends Cubit<HomeState> {
   late ReportRepository _reportRepository;
   late ReservationRepository _reservationRepository;
   late UserRepository _userRepository;
-  late ServicesRepository _servicesRepository;
 
   String? _activeAccountContextKey;
   Future<Box<dynamic>>? _homeReportsCacheBoxFuture;
@@ -89,11 +86,6 @@ class HomeCubit extends Cubit<HomeState> {
       userId: userId,
     );
     _userRepository = UserRepository(
-      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-      salonId: salonId,
-      userId: userId,
-    );
-    _servicesRepository = ServicesRepository(
       apiBaseHelper: GetIt.I<ApiBaseHelper>(),
       salonId: salonId,
       userId: userId,
@@ -488,12 +480,7 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(isLoadingAppointments: true));
 
     try {
-      await Future.wait(<Future<void>>[
-        // Load available specialists
-        fetchSpecialists(),
-        // Load services and service packages
-        fetchServicesAndPackages(),
-      ]);
+      await fetchSpecialists();
       final DateTime now = DateTime.now();
       final DateTime today = DateTime(now.year, now.month, now.day);
       // Include early next-day bookings up to 03:00 so late-night / early-morning
@@ -517,11 +504,7 @@ class HomeCubit extends Cubit<HomeState> {
 
       // Fetch reservations (pass empty lists for services and packages)
       final Either<ApiException, QueryList<Reservation>> result =
-          await _reservationRepository.getReservations(
-            services: state.allServices,
-            servicesPackages: state.allServicesPackages,
-            filterData: filterData,
-          );
+          await _reservationRepository.getReservations(filterData: filterData);
 
       result.fold(
         (ApiException failure) {
@@ -565,55 +548,6 @@ class HomeCubit extends Cubit<HomeState> {
       );
     } catch (e, st) {
       logger.e('Failed to load specialists', error: e, stackTrace: st);
-    }
-  }
-
-  /// Fetch services and packages and store them in state
-  Future<void> fetchServicesAndPackages() async {
-    try {
-      final UserPreferences userPreferences =
-          GetIt.I<UserSettingsCubit>().state.userPreferences;
-
-      final Future<Either<ApiException, List<Service>>> servicesFut =
-          _servicesRepository.getAllServices(
-            userPreferences: userPreferences,
-            onlyActive: true,
-          );
-
-      final Future<Either<ApiException, List<ServicesPackage>>> packagesFut =
-          _servicesRepository.getAllServicesPackages(
-            userPreferences: userPreferences,
-            onlyActive: true,
-          );
-
-      final List results = await Future.wait(<Future<dynamic>>[
-        servicesFut,
-        packagesFut,
-      ]);
-
-      List<Service> services = <Service>[];
-      List<ServicesPackage> packages = <ServicesPackage>[];
-
-      final Either<ApiException, List<Service>> servicesResult =
-          results[0] as Either<ApiException, List<Service>>;
-      servicesResult.fold(
-        (ApiException l) => logger.e('Failed to load services: ${l.message}'),
-        (List<Service> r) => services = r,
-      );
-
-      final Either<ApiException, List<ServicesPackage>> packagesResult =
-          results[1] as Either<ApiException, List<ServicesPackage>>;
-      packagesResult.fold(
-        (ApiException l) =>
-            logger.e('Failed to load service packages: ${l.message}'),
-        (List<ServicesPackage> r) => packages = r,
-      );
-
-      emit(
-        state.copyWith(allServices: services, allServicesPackages: packages),
-      );
-    } catch (e, st) {
-      logger.e('Failed to fetch services/packages', error: e, stackTrace: st);
     }
   }
 

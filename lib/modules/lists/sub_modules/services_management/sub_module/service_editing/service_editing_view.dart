@@ -19,7 +19,9 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
+import 'package:salon_template/helper/delete_confirmation_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/cubit/service_editing_cubit.dart';
@@ -963,232 +965,419 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                   ),
                 ),
 
-                // Save button
+                // Action buttons (Delete and Save in a row)
                 SafeArea(
                   top: false,
                   child: BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
                     builder: (BuildContext context, ServiceEditingState state) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: IndicatorButton(
-                        alignment: Alignment.bottomCenter,
-                        isLoading: state.requestStatus.isLoading,
-                        onLoadingText: isNewService
-                            ? LocaleKeys.creating_service.tr()
-                            : LocaleKeys.saving_changes.tr(),
-                        text: isNewService
-                            ? LocaleKeys.create_new_service.tr()
-                            : LocaleKeys.save_changes.tr(),
-                        onPressed: () async {
-                          if (state.requestStatus.isLoading) {
-                            return;
-                          }
-                          if (!isFunctionActionAccessible()) {
-                            // Analytics: form validation failed (function not accessible)
-                            _eventSender?.addEvent(
-                              AnalyticsEvent(
-                                _eventTags.formFieldInvalid,
-                                properties: <String, dynamic>{
-                                  'item_name': 'service_form',
-                                  'result': 'validation_failed',
-                                  'reason': 'function_not_accessible',
-                                  'salon_id': appServices.salon?.id,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 12,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          // Delete button (only visible for existing services)
+                          if (!isNewService) ...<Widget>[
+                            Expanded(
+                              child: IndicatorButton(
+                                alignment: Alignment.bottomCenter,
+                                isLoading: state.requestStatus.isLoading,
+                                onLoadingText: LocaleKeys.deleting.tr(),
+                                text: LocaleKeys.delete.tr(),
+                                outlined: true,
+                                textColor: context.appColors.error,
+                                borderColor: context.appColors.error,
+                                onPressed: () async {
+                                  if (state.requestStatus.isLoading) {
+                                    return;
+                                  }
+                                  if (!isFunctionActionAccessible()) {
+                                    return;
+                                  }
+
+                                  _showDeleteConfirmation(context);
                                 },
                               ),
-                            );
-                            return;
-                          }
-                          if (!widget.isNewService &&
-                              !state.isThereAnyChanges) {
-                            CustomSnackBar.warning(
-                              context,
-                              message: LocaleKeys.there_are_no_changes_to_save
-                                  .tr(),
-                            );
-                            // Analytics: form validation failed (no changes to save)
-                            _eventSender?.addEvent(
-                              AnalyticsEvent(
-                                _eventTags.formFieldInvalid,
-                                properties: <String, dynamic>{
-                                  'item_name': 'service_form',
-                                  'result': 'validation_failed',
-                                  'reason': 'no_changes_to_save',
-                                  'salon_id': appServices.salon?.id,
-                                },
-                              ),
-                            );
-                            return;
-                          }
-                          if (formKey.currentState!.validate()) {
-                            if (widget.isNewService) {
-                              await context
-                                  .read<ServiceEditingCubit>()
-                                  .createService()
-                                  .then((Either<String, Service> value) {
-                                    value.fold(
-                                      (String l) {
-                                        context.showErrorSnackBar(message: l);
-                                        // Analytics: create failed
-                                        _eventSender?.addEvent(
-                                          AnalyticsEvent(
-                                            _eventTags.formFieldValidated,
-                                            properties: <String, dynamic>{
-                                              'item_name': 'service_form',
-                                              'result': 'create_failed',
-                                              'reason': l,
-                                              'salon_id': appServices.salon?.id,
-                                            },
-                                          ),
-                                        );
+                            ),
+                            kHorizontalSpace,
+                          ],
+
+                          // Save button
+                          Expanded(
+                            child: IndicatorButton(
+                              alignment: Alignment.bottomCenter,
+                              isLoading: state.requestStatus.isLoading,
+                              onLoadingText: isNewService
+                                  ? LocaleKeys.creating_service.tr()
+                                  : LocaleKeys.saving_changes.tr(),
+                              text: isNewService
+                                  ? LocaleKeys.create_new_service.tr()
+                                  : LocaleKeys.save_changes.tr(),
+                              onPressed: () async {
+                                if (state.requestStatus.isLoading) {
+                                  return;
+                                }
+                                if (!isFunctionActionAccessible()) {
+                                  // Analytics: form validation failed (function not accessible)
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.formFieldInvalid,
+                                      properties: <String, dynamic>{
+                                        'item_name': 'service_form',
+                                        'result': 'validation_failed',
+                                        'reason': 'function_not_accessible',
+                                        'salon_id': appServices.salon?.id,
                                       },
-                                      (Service r) async {
-                                        if (isSetupFlow) {
-                                          // Hide the placeholder if it was from placeholder selection
-                                          if (nameController.text.isNotEmpty) {
-                                            // Find the service key that matches the created service name
-                                            try {
-                                              final String matchingKey =
-                                                  AppStrings.servicesTypes
-                                                      .firstWhere(
-                                                        (String key) =>
-                                                            _getServiceName(
-                                                              key,
-                                                            ).toLowerCase() ==
-                                                            r.name
-                                                                .toLowerCase(),
-                                                      );
-                                              context
-                                                  .read<ServiceEditingCubit>()
-                                                  .setSelectedPlaceholderKey(
-                                                    matchingKey,
-                                                  );
-                                            } catch (e) {
-                                              // No matching placeholder key found, which is fine
-                                            }
-                                          }
-
-                                          // Show success message
-                                          context.showSuccessSnackBar(
-                                            message: LocaleKeys
-                                                .service_created_successfully
-                                                .tr(),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                if (!widget.isNewService &&
+                                    !state.isThereAnyChanges) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys
+                                        .there_are_no_changes_to_save
+                                        .tr(),
+                                  );
+                                  // Analytics: form validation failed (no changes to save)
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.formFieldInvalid,
+                                      properties: <String, dynamic>{
+                                        'item_name': 'service_form',
+                                        'result': 'validation_failed',
+                                        'reason': 'no_changes_to_save',
+                                        'salon_id': appServices.salon?.id,
+                                      },
+                                    ),
+                                  );
+                                  return;
+                                }
+                                if (formKey.currentState!.validate()) {
+                                  if (widget.isNewService) {
+                                    await context.read<ServiceEditingCubit>().createService().then((
+                                      Either<String, Service> value,
+                                    ) {
+                                      value.fold(
+                                        (String l) {
+                                          context.showErrorSnackBar(message: l);
+                                          // Analytics: create failed
+                                          _eventSender?.addEvent(
+                                            AnalyticsEvent(
+                                              _eventTags.formFieldValidated,
+                                              properties: <String, dynamic>{
+                                                'item_name': 'service_form',
+                                                'result': 'create_failed',
+                                                'reason': l,
+                                                'salon_id':
+                                                    appServices.salon?.id,
+                                              },
+                                            ),
                                           );
+                                        },
+                                        (Service r) async {
+                                          if (isSetupFlow) {
+                                            // Hide the placeholder if it was from placeholder selection
+                                            if (nameController
+                                                .text
+                                                .isNotEmpty) {
+                                              // Find the service key that matches the created service name
+                                              try {
+                                                final String
+                                                matchingKey = AppStrings
+                                                    .servicesTypes
+                                                    .firstWhere(
+                                                      (String key) =>
+                                                          _getServiceName(
+                                                            key,
+                                                          ).toLowerCase() ==
+                                                          r.name.toLowerCase(),
+                                                    );
+                                                context
+                                                    .read<ServiceEditingCubit>()
+                                                    .setSelectedPlaceholderKey(
+                                                      matchingKey,
+                                                    );
+                                              } catch (e) {
+                                                // No matching placeholder key found, which is fine
+                                              }
+                                            }
 
-                                          // Reset form and state for setup flow
-                                          _resetFormAndState(context);
-                                          widget.onServiceCreated?.call(r);
-                                        } else {
-                                          widget.onServiceCreated?.call(r);
-                                          await context.appRouter.maybePop();
-                                          if (context.mounted) {
+                                            // Show success message
                                             context.showSuccessSnackBar(
                                               message: LocaleKeys
                                                   .service_created_successfully
                                                   .tr(),
                                             );
-                                          }
-                                        }
-                                        // Analytics: create success
-                                        _eventSender?.addEvent(
-                                          AnalyticsEvent(
-                                            _eventTags.formFieldValidated,
-                                            properties: <String, dynamic>{
-                                              'item_name': 'service_form',
-                                              'result': 'create_success',
-                                              'service_id': r.id,
-                                              'salon_id': appServices.salon?.id,
-                                            },
-                                          ),
-                                        );
-                                      },
-                                    );
-                                  });
-                            } else {
-                              await context
-                                  .read<ServiceEditingCubit>()
-                                  .updateService(service: widget.service!)
-                                  .then(
-                                    (
-                                      Either<String, Service> value,
-                                    ) => value.fold(
-                                      (String l) {
-                                        context.showErrorSnackBar(message: l);
-                                        // Analytics: update failed
-                                        _eventSender?.addEvent(
-                                          AnalyticsEvent(
-                                            _eventTags.formFieldValidated,
-                                            properties: <String, dynamic>{
-                                              'item_name': 'service_form',
-                                              'result': 'update_failed',
-                                              'reason': l,
-                                              'service_id': widget.service?.id,
-                                              'salon_id': appServices.salon?.id,
-                                            },
-                                          ),
-                                        );
-                                      },
-                                      (Service r) async {
-                                        if (isSetupFlow) {
-                                          // Show success message
-                                          context.showSuccessSnackBar(
-                                            message: LocaleKeys
-                                                .updated_successfully
-                                                .tr(),
-                                          );
 
-                                          // Reset form and state for setup flow
-                                          _resetFormAndState(context);
-                                          widget.onServiceUpdated?.call(r);
-                                        } else {
-                                          widget.onServiceUpdated?.call(r);
-                                          await context.appRouter.maybePop();
-                                          if (context.mounted) {
-                                            context.showSuccessSnackBar(
-                                              message: LocaleKeys
-                                                  .successfully_confirmed
-                                                  .tr(),
-                                            );
+                                            // Reset form and state for setup flow
+                                            _resetFormAndState(context);
+                                            widget.onServiceCreated?.call(r);
+                                          } else {
+                                            widget.onServiceCreated?.call(r);
+                                            await context.appRouter.maybePop();
+                                            if (context.mounted) {
+                                              context.showSuccessSnackBar(
+                                                message: LocaleKeys
+                                                    .service_created_successfully
+                                                    .tr(),
+                                              );
+                                            }
                                           }
-                                        }
-                                        // Analytics: update success
-                                        _eventSender?.addEvent(
-                                          AnalyticsEvent(
-                                            _eventTags.formFieldValidated,
-                                            properties: <String, dynamic>{
-                                              'item_name': 'service_form',
-                                              'result': 'update_success',
-                                              'service_id': r.id,
-                                              'salon_id': appServices.salon?.id,
+                                          // Analytics: create success
+                                          _eventSender?.addEvent(
+                                            AnalyticsEvent(
+                                              _eventTags.formFieldValidated,
+                                              properties: <String, dynamic>{
+                                                'item_name': 'service_form',
+                                                'result': 'create_success',
+                                                'service_id': r.id,
+                                                'salon_id':
+                                                    appServices.salon?.id,
+                                              },
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    });
+                                  } else {
+                                    await context
+                                        .read<ServiceEditingCubit>()
+                                        .updateService(service: widget.service!)
+                                        .then(
+                                          (
+                                            Either<String, Service> value,
+                                          ) => value.fold(
+                                            (String l) {
+                                              context.showErrorSnackBar(
+                                                message: l,
+                                              );
+                                              // Analytics: update failed
+                                              _eventSender?.addEvent(
+                                                AnalyticsEvent(
+                                                  _eventTags.formFieldValidated,
+                                                  properties: <String, dynamic>{
+                                                    'item_name': 'service_form',
+                                                    'result': 'update_failed',
+                                                    'reason': l,
+                                                    'service_id':
+                                                        widget.service?.id,
+                                                    'salon_id':
+                                                        appServices.salon?.id,
+                                                  },
+                                                ),
+                                              );
+                                            },
+                                            (Service r) async {
+                                              if (isSetupFlow) {
+                                                // Show success message
+                                                context.showSuccessSnackBar(
+                                                  message: LocaleKeys
+                                                      .updated_successfully
+                                                      .tr(),
+                                                );
+
+                                                // Reset form and state for setup flow
+                                                _resetFormAndState(context);
+                                                widget.onServiceUpdated?.call(
+                                                  r,
+                                                );
+                                              } else {
+                                                widget.onServiceUpdated?.call(
+                                                  r,
+                                                );
+                                                await context.appRouter
+                                                    .maybePop();
+                                                if (context.mounted) {
+                                                  context.showSuccessSnackBar(
+                                                    message: LocaleKeys
+                                                        .successfully_confirmed
+                                                        .tr(),
+                                                  );
+                                                }
+                                              }
+                                              // Analytics: update success
+                                              _eventSender?.addEvent(
+                                                AnalyticsEvent(
+                                                  _eventTags.formFieldValidated,
+                                                  properties: <String, dynamic>{
+                                                    'item_name': 'service_form',
+                                                    'result': 'update_success',
+                                                    'service_id': r.id,
+                                                    'salon_id':
+                                                        appServices.salon?.id,
+                                                  },
+                                                ),
+                                              );
                                             },
                                           ),
                                         );
+                                  }
+                                } else {
+                                  // Analytics: form validation failed (invalid fields)
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.formFieldInvalid,
+                                      properties: <String, dynamic>{
+                                        'item_name': 'service_form',
+                                        'result': 'validation_failed',
+                                        'reason': 'invalid_fields',
+                                        'salon_id': appServices.salon?.id,
                                       },
                                     ),
                                   );
-                            }
-                          } else {
-                            // Analytics: form validation failed (invalid fields)
-                            _eventSender?.addEvent(
-                              AnalyticsEvent(
-                                _eventTags.formFieldInvalid,
-                                properties: <String, dynamic>{
-                                  'item_name': 'service_form',
-                                  'result': 'validation_failed',
-                                  'reason': 'invalid_fields',
-                                  'salon_id': appServices.salon?.id,
-                                },
-                              ),
-                            );
-                          }
-                        },
+                                }
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
+                ).webMax(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showDeleteConfirmation(BuildContext context) {
+    final TextTheme textTheme = context.textTheme;
+    // Get cubit reference BEFORE showing sheet (uses parent context with provider)
+    final ServiceEditingCubit cubit = context.read<ServiceEditingCubit>();
+
+    CustomBottomSheet.show(
+      context,
+      height: 400,
+      title: LocaleKeys.delete_service_confirmation.tr(),
+      widget: (BuildContext sheetContext) =>
+          BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
+            bloc:
+                cubit, // Pass cubit explicitly to avoid provider lookup issues
+            builder: (BuildContext sheetContext, ServiceEditingState state) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // Warning icon
+                const Spacer(),
+                Center(
+                  child: Icon(
+                    Icons.warning_outlined,
+                    size: 80,
+                    color: sheetContext.appColors.error,
+                  ),
+                ),
+                const Spacer(),
+
+                // Confirmation message
+                Text(
+                  LocaleKeys.delete_service_warning.tr(),
+                  maxLines: 3,
+                  style: textTheme.headlineSmall,
+                ),
+                const Spacer(),
+
+                // Action buttons
+                Row(
+                  children: <Widget>[
+                    // Confirm delete button
+                    Expanded(
+                      child: IndicatorButton(
+                        text: LocaleKeys.delete.tr(),
+                        onLoadingText: LocaleKeys.deleting.tr(),
+                        isLoading: state.requestStatus.isLoading,
+                        onPressed: () async {
+                          if (state.requestStatus.isLoading) {
+                            return;
+                          }
+
+                          await cubit
+                              .deleteService(service: widget.service!)
+                              .then(
+                                (
+                                  Either<String, DeleteServiceResult> value,
+                                ) => value.fold(
+                                  (String errorMessage) {
+                                    // Error: show snackbar and stay on screen
+                                    if (sheetContext.mounted) {
+                                      sheetContext.showErrorSnackBar(
+                                        message: errorMessage,
+                                      );
+                                    }
+                                  },
+                                  (DeleteServiceResult result) {
+                                    final List<String> affectedPackages =
+                                        result.deletedPackages;
+                                    // Success: close sheet and handle result
+                                    if (sheetContext.mounted) {
+                                      sheetContext.appRouter.maybePop();
+                                    }
+
+                                    if (affectedPackages.isNotEmpty) {
+                                      // Show affected packages sheet
+                                      Future<void>.delayed(
+                                        const Duration(milliseconds: 250),
+                                        () {
+                                          if (!context.mounted) {
+                                            return;
+                                          }
+                                          AffectedPackagesSheet.show(
+                                            context: context,
+                                            message: result.message,
+                                            affectedPackages: affectedPackages,
+                                            onDismiss: () async {
+                                              // Pop back to previous screen (services list)
+                                              if (context.mounted) {
+                                                await context.appRouter
+                                                    .maybePop();
+                                              }
+                                            },
+                                          );
+                                        },
+                                      );
+                                    } else {
+                                      // Show success snackbar and pop
+                                      if (context.mounted) {
+                                        context.showSuccessSnackBar(
+                                          message: LocaleKeys
+                                              .service_successfully_deleted
+                                              .tr(),
+                                        );
+                                        Future.delayed(
+                                          const Duration(milliseconds: 400),
+                                          () {
+                                            if (context.mounted) {
+                                              context.appRouter.maybePop();
+                                            }
+                                          },
+                                        );
+                                      }
+                                    }
+                                  },
+                                ),
+                              );
+                        },
+                      ),
+                    ),
+                    kHorizontalSpace,
+
+                    // Cancel button
+                    Expanded(
+                      child: IndicatorButton(
+                        onPressed: () => sheetContext.appRouter.maybePop(),
+                        isLoading: false,
+                        text: LocaleKeys.cancel.tr(),
+                        outlined: true,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-        ).webMax(),
-      ),
     );
   }
 }

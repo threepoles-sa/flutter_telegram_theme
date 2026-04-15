@@ -15,6 +15,8 @@ import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
 
+typedef DeleteServiceResult = ({String message, List<String> deletedPackages});
+
 class ServicesRepository extends AbstractRepository {
   final String servicesEndpoint = Endpoints.services;
   final String packagesEndpoint = Endpoints.packages;
@@ -412,40 +414,96 @@ class ServicesRepository extends AbstractRepository {
 
   /// Delete service.
   /// - [serviceId] is the id of the service to be deleted.
+  /// Returns a backend message and list of deleted/affected package names.
   ///
-  Future<Either<ApiException, void>> deleteService(int serviceId) async {
+  Future<Either<ApiException, DeleteServiceResult>> deleteService(
+    int serviceId,
+  ) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .delete(endpoint: '$servicesEndpoint/$serviceId')
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
-      if (response['data'] != null) {
-        return const Right<ApiException, void>(null);
-      } else {
-        return Left<ApiException, void>(
-          UnknownException(
-            message: response['message'],
-            url: '$servicesEndpoint/$serviceId',
-          ),
-        );
-      }
+      // Some backends return delete payload under `data`, others at top-level.
+      final Map<String, dynamic> payload =
+          response['data'] is Map<String, dynamic>
+          ? response['data'] as Map<String, dynamic>
+          : response;
+
+      final dynamic affectedPackagesRaw =
+          payload['affected_packages'] ??
+          payload['deletedPackages'] ??
+          payload['deleted_packages'] ??
+          <dynamic>[];
+
+      final String successMessage =
+          (payload['message'] ?? response['message'] ?? '').toString().trim();
+
+      final List<String> packageNames = affectedPackagesRaw is List<dynamic>
+          ? affectedPackagesRaw.map((item) {
+              if (item is Map<String, dynamic>) {
+                return (item['name'] ?? item['title'] ?? item['id']).toString();
+              }
+              return item.toString();
+            }).toList()
+          : <String>[];
+
+      return Right<ApiException, DeleteServiceResult>((
+        message: successMessage,
+        deletedPackages: packageNames,
+      ));
     } on ApiException catch (error, stackTrace) {
       logger.e(
         'Error while deleting service',
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, void>(error);
+      return Left<ApiException, DeleteServiceResult>(error);
     } catch (error, stackTrace) {
       logger.e(
         'Error while deleting service',
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, void>(
+      return Left<ApiException, DeleteServiceResult>(
         UnknownException(
           message: error.toString(),
           url: '$servicesEndpoint/$serviceId',
+        ),
+      );
+    }
+  }
+
+  /// Delete services package.
+  /// - [servicesPackageId] is the id of the package to be deleted.
+  ///
+  Future<Either<ApiException, List<String>>> deletePackage(
+    String servicesPackageId,
+  ) async {
+    try {
+      await apiBaseHelper
+          .delete(endpoint: '$packagesEndpoint/$servicesPackageId')
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+
+      // A successful HTTP delete is enough for package deletion flow.
+      return const Right<ApiException, List<String>>(<String>[]);
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting package',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, List<String>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting package',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, List<String>>(
+        UnknownException(
+          message: error.toString(),
+          url: '$packagesEndpoint/$servicesPackageId',
         ),
       );
     }

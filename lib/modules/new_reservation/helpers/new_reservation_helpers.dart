@@ -1741,10 +1741,39 @@ final class NewReservationHelpers {
     final List<ServicesPackage> selectedServicesPackages = state
         .selectedServicesPackages
         .toList();
-    final List<Service> availableServices =
-        state.availableServices ?? const <Service>[];
+    final List<Service> availableServices = List<Service>.from(
+      state.availableServices ?? const <Service>[],
+    );
+    for (final Service service in selectedService) {
+      if (!availableServices.any((Service item) => item.id == service.id)) {
+        availableServices.add(service);
+      }
+    }
+    for (final Service service in state.reservation?.services ?? <Service>[]) {
+      if (!availableServices.any((Service item) => item.id == service.id)) {
+        availableServices.add(service);
+      }
+    }
+
     final List<ServicesPackage> availableServicesPackages =
-        state.availableServicesPackages ?? const <ServicesPackage>[];
+        List<ServicesPackage>.from(
+          state.availableServicesPackages ?? const <ServicesPackage>[],
+        );
+    for (final ServicesPackage servicePackage in selectedServicesPackages) {
+      if (!availableServicesPackages.any(
+        (ServicesPackage item) => item.id == servicePackage.id,
+      )) {
+        availableServicesPackages.add(servicePackage);
+      }
+    }
+    for (final ServicesPackage servicePackage
+        in state.reservation?.servicesPackage ?? <ServicesPackage>[]) {
+      if (!availableServicesPackages.any(
+        (ServicesPackage item) => item.id == servicePackage.id,
+      )) {
+        availableServicesPackages.add(servicePackage);
+      }
+    }
 
     final Map<String, Service> originalServicesMap = <String, Service>{
       for (final Service service in state.selectedServices) service.id: service,

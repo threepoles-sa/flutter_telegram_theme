@@ -1,4 +1,5 @@
 import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
+import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 
 extension ServicesPackagesX on List<ServicesPackage> {
@@ -63,8 +64,9 @@ extension ServicesPackagesX on List<ServicesPackage> {
 
   /// Get list of packages by [ReferenceableOrderItem]s list.
   List<ServicesPackage> getServicesPackagesByOrderItems(
-    List<ReferenceableOrderItem> orderItems,
-  ) {
+    List<ReferenceableOrderItem> orderItems, {
+    List<ServicesPackage> fallbackPackages = const <ServicesPackage>[],
+  }) {
     final List<ServicesPackage> matchedPackages = <ServicesPackage>[];
 
     for (final ReferenceableOrderItem orderItem in orderItems) {
@@ -72,17 +74,57 @@ extension ServicesPackagesX on List<ServicesPackage> {
         continue;
       }
 
-      final ServicesPackage? matchingPackage = cast<ServicesPackage?>()
+      final Map<String, dynamic>? referencable = orderItem.referencable;
+      final ServicesPackage? embeddedPackage =
+          referencable == null || referencable.isEmpty
+          ? null
+          : ServicesPackage.fromReferencable(
+              referencable,
+              fallbackId: orderItem.serviceId,
+            );
+
+      final ServicesPackage? catalogPackage = cast<ServicesPackage?>()
           .firstWhere(
             (ServicesPackage? pkg) => pkg?.id == orderItem.serviceId,
             orElse: () => null,
           );
 
+      final ServicesPackage? fallbackPackage = fallbackPackages
+          .cast<ServicesPackage?>()
+          .firstWhere(
+            (ServicesPackage? pkg) => pkg?.id == orderItem.serviceId,
+            orElse: () => null,
+          );
+
+      final ServicesPackage? matchingPackage =
+          embeddedPackage ?? catalogPackage ?? fallbackPackage;
+
       if (matchingPackage != null) {
         final double price = orderItem.total ?? matchingPackage.price;
+        final String? imgUrl =
+            matchingPackage.imgUrl ??
+            catalogPackage?.imgUrl ??
+            fallbackPackage?.imgUrl;
 
-        matchedPackages.add(matchingPackage.copyWith(price: price));
+        matchedPackages.add(
+          matchingPackage.copyWith(price: price, imgUrl: imgUrl),
+        );
+        continue;
       }
+
+      // Keep reservation items visible even when the source package was deleted.
+      matchedPackages.add(
+        ServicesPackage(
+          id: orderItem.serviceId,
+          name: orderItem.serviceId,
+          description: null,
+          duration: Duration.zero,
+          price: orderItem.total ?? 0,
+          services: const <Service>[],
+          orderCount: 0,
+          isActive: false,
+        ),
+      );
     }
 
     return matchedPackages;

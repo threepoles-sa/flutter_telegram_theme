@@ -19,12 +19,14 @@ import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/core/refresh/refresh_manager.dart';
-import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/reservation_management/calendar_day_detail_view.dart';
@@ -49,12 +51,10 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:world_countries/world_countries.dart';
-import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
 
 @RoutePage()
 class ReservationManagementView extends StatefulWidget {
@@ -120,7 +120,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     // _tabController removed
     if (GetIt.I.isRegistered<RefreshManager>()) {
       final RefreshManager refreshManager = GetIt.I<RefreshManager>();
-      refreshManager.registerCallback(StaleKey.reservationManagement, _triggerRefresh);
+      refreshManager.registerCallback(
+        StaleKey.reservationManagement,
+        _triggerRefresh,
+      );
     }
 
     if (kIsWeb) {
@@ -484,8 +487,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                 ReservationManagementCubit
                                               >()
                                               .updateReservationGroup(
-                                                userPreferences:
-                                                    userPreferences,
                                                 reloadAllData: true,
                                               );
                                           return isSuccess
@@ -523,8 +524,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                   text,
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
-                                                        color:
-                                                            context.appColors.onSurfaceTertiary,
+                                                        color: context
+                                                            .appColors
+                                                            .onSurfaceTertiary,
                                                       ),
                                                 ),
                                               ),
@@ -570,8 +572,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                       style: textTheme
                                                           .titleMedium
                                                           ?.copyWith(
-                                                            color:
-                                                                context.appColors.onSurfaceTertiary,
+                                                            color: context
+                                                                .appColors
+                                                                .onSurfaceTertiary,
                                                           ),
                                                     ),
                                                     if (lastUpdated != null)
@@ -585,8 +588,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                           style: textTheme
                                                               .bodyMedium
                                                               ?.copyWith(
-                                                                color:
-                                                                    context.appColors.onSurfaceTertiary,
+                                                                color: context
+                                                                    .appColors
+                                                                    .onSurfaceTertiary,
                                                               ),
                                                         ),
                                                       ),
@@ -607,8 +611,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                   text,
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
-                                                        color:
-                                                            context.appColors.onSurfaceTertiary,
+                                                        color: context
+                                                            .appColors
+                                                            .onSurfaceTertiary,
                                                       ),
                                                 ),
                                               ),
@@ -646,7 +651,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                   pinned: false,
                                                   floating: true,
                                                   snap: true,
-                                                  backgroundColor: context.appColors.surface,
+                                                  backgroundColor:
+                                                      context.appColors.surface,
                                                   elevation: 0,
                                                   stretch: false,
                                                   flexibleSpace: FlexibleSpaceBar(
@@ -777,7 +783,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                               pinned: false,
                                               floating: true,
                                               snap: true,
-                                              backgroundColor: context.appColors.surface,
+                                              backgroundColor:
+                                                  context.appColors.surface,
                                               elevation: 0,
                                               stretch: false,
                                               forceElevated: innerBoxIsScrolled,
@@ -1385,7 +1392,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                               borderRadius: const BorderRadius.all(
                                 Radius.circular(kRadius),
                               ),
-                              color: context.appColors.surface.withOpacity(0.60),
+                              color: context.appColors.surface.withOpacity(
+                                0.60,
+                              ),
 
                               child: Row(
                                 mainAxisAlignment:

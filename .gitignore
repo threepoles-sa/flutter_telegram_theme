@@ -37,6 +37,7 @@ migrate_working_dir/
 .agent/
 .agents/
 .antigravity/
+.github/
 
 # Symbolication related
 app.*.symbols

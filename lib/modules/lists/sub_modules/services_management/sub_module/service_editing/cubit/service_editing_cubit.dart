@@ -44,7 +44,9 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
   void setServiceName(String name) => emit(state.copyWith(name: name));
 
   void setDescription(String description) {
-    final String safe = description.length > 255 ? description.substring(0, 255) : description;
+    final String safe = description.length > 255
+        ? description.substring(0, 255)
+        : description;
     emit(state.copyWith(description: safe));
   }
 
@@ -163,6 +165,35 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
                 StaleKey.reservationManagement,
               ]);
               return Right<String, Service>(r);
+            },
+          ),
+        );
+  }
+
+  /// Delete service and return list of affected packages.
+  /// Returns backend message and package names if any, empty list if none.
+  Future<Either<String, DeleteServiceResult>> deleteService({
+    required Service service,
+  }) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    return _servicesRepository
+        .deleteService(int.parse(service.id))
+        .then(
+          (Either<ApiException, DeleteServiceResult> value) => value.fold(
+            (ApiException l) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              return Left<String, DeleteServiceResult>(l.message);
+            },
+            (DeleteServiceResult result) {
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+              GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                StaleKey.services,
+                StaleKey.packages,
+                StaleKey.home,
+                StaleKey.reservationManagement,
+              ]);
+              return Right<String, DeleteServiceResult>(result);
             },
           ),
         );
