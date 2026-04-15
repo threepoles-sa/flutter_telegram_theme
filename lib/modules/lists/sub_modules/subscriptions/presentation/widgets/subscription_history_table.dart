@@ -2,11 +2,13 @@ import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/subscription_status_badge.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
@@ -44,10 +46,10 @@ class SubscriptionHistoryTable extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(kBorderRadius),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: context.appColors.outline),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: context.appColors.shadow.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -70,23 +72,23 @@ class SubscriptionHistoryTable extends StatelessWidget {
             child: (history == null || history!.items.isEmpty) && isLoading
                 ? _buildTable(context, isDummy: true)
                 : (history == null || history!.items.isEmpty)
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Text(
-                            LocaleKeys.there_is_no_data.tr(),
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Text(
+                        LocaleKeys.there_is_no_data.tr(),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: context.appColors.onSurfaceVariant,
                         ),
-                      )
-                    : Column(
-                        children: <Widget>[
-                          _buildTable(context),
-                          _buildPagination(context)
-                        ],
                       ),
+                    ),
+                  )
+                : Column(
+                    children: <Widget>[
+                      _buildTable(context),
+                      _buildPagination(context),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -95,6 +97,7 @@ class SubscriptionHistoryTable extends StatelessWidget {
 
   Widget _buildTable(BuildContext context, {bool isDummy = false}) {
     final ThemeData theme = Theme.of(context);
+    final AppColors appColors = context.appColors;
     final List<Subscription> items = isDummy
         ? List<Subscription>.generate(5, (_) => Subscription.dummy())
         : history!.items;
@@ -102,8 +105,9 @@ class SubscriptionHistoryTable extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         // Handle infinite width gracefully
-        final double minWidth =
-            constraints.maxWidth.isFinite ? constraints.maxWidth : 1000.0;
+        final double minWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : 1000.0;
 
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -112,9 +116,9 @@ class SubscriptionHistoryTable extends StatelessWidget {
             constraints: BoxConstraints(minWidth: minWidth),
             child: Theme(
               data: Theme.of(context).copyWith(
-                dividerColor: Colors.grey.shade100,
+                dividerColor: appColors.outlineVariant,
                 dividerTheme: DividerThemeData(
-                  color: Colors.grey.shade100,
+                  color: appColors.outlineVariant,
                   space: 1,
                   thickness: 1,
                   indent: 0,
@@ -122,7 +126,9 @@ class SubscriptionHistoryTable extends StatelessWidget {
                 ),
               ),
               child: DataTable(
-                headingRowColor: WidgetStateProperty.all(Colors.grey.shade50),
+                headingRowColor: WidgetStateProperty.all(
+                  appColors.surfaceContainerLowest,
+                ),
                 headingTextStyle: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
@@ -134,7 +140,7 @@ class SubscriptionHistoryTable extends StatelessWidget {
                 dataRowMinHeight: 64,
                 dataRowMaxHeight: 64,
                 headingRowHeight: 56,
-                dataRowColor: WidgetStateProperty.all(Colors.white),
+                dataRowColor: WidgetStateProperty.all(appColors.surface),
                 horizontalMargin: 24,
                 columnSpacing: 24,
                 columns: <DataColumn>[
@@ -209,7 +215,9 @@ class SubscriptionHistoryTable extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: enabled ? Colors.green.shade50 : Colors.grey.shade100,
+            color: enabled
+                ? context.appColors.successIndicatorContainer
+                : context.appColors.surfaceContainer,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
@@ -218,13 +226,17 @@ class SubscriptionHistoryTable extends StatelessWidget {
               Icon(
                 enabled ? Icons.autorenew : Icons.cancel_outlined,
                 size: 14,
-                color: enabled ? Colors.green.shade700 : Colors.grey.shade600,
+                color: enabled
+                    ? context.appColors.statusSuccess
+                    : context.appColors.onSurfaceVariant,
               ),
               const SizedBox(width: 4),
               Text(
                 enabled ? LocaleKeys.enabled.tr() : LocaleKeys.disabled.tr(),
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: enabled ? Colors.green.shade700 : Colors.grey.shade600,
+                  color: enabled
+                      ? context.appColors.statusSuccess
+                      : context.appColors.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -237,8 +249,8 @@ class SubscriptionHistoryTable extends StatelessWidget {
   Widget _buildInvoiceButton(BuildContext context, Subscription sub) {
     final bool isDownloading = downloadingSubscriptionId == sub.id;
     final Color buttonColor = isDownloading
-        ? kDarkGreenColor.withValues(alpha: 0.3)
-        : kDarkGreenColor;
+        ? context.appColors.primaryVariant.withValues(alpha: 0.3)
+        : context.appColors.primaryVariant;
 
     return Skeleton.shade(
       child: OutlinedButton.icon(
@@ -246,24 +258,28 @@ class SubscriptionHistoryTable extends StatelessWidget {
             ? () => onDownloadInvoice!(sub.id)
             : null,
         icon: isDownloading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(kDarkGreenColor),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    context.appColors.primaryVariant,
+                  ),
                 ),
               )
-            : const Icon(
+            : Icon(
                 Icons.download_rounded,
                 size: 16,
-                color: kDarkGreenColor,
+                color: context.appColors.primaryVariant,
               ),
         label: Text(
           isDownloading
               ? LocaleKeys.downloading.tr()
               : LocaleKeys.download.tr(),
-          style: TextStyle(color: buttonColor, fontSize: 14),
+          style: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(color: buttonColor, fontSize: 14),
         ),
         style: OutlinedButton.styleFrom(
           side: BorderSide(color: buttonColor.withValues(alpha: 0.5)),
@@ -289,8 +305,8 @@ class SubscriptionHistoryTable extends StatelessWidget {
             ? () => onRequestRefund!(sub.id)
             : null,
         style: OutlinedButton.styleFrom(
-          foregroundColor: kDarkGreenColor,
-          side: const BorderSide(color: kDarkGreenColor),
+          foregroundColor: context.appColors.primaryVariant,
+          side: BorderSide(color: context.appColors.primaryVariant),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
@@ -300,20 +316,23 @@ class SubscriptionHistoryTable extends StatelessWidget {
         ),
         child: Text(
           LocaleKeys.refund.tr(),
-          style: const TextStyle(fontSize: 14),
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            fontSize: 14,
+            color: context.appColors.primaryVariant,
+          ),
         ),
       ),
     );
   }
 
   Widget _buildPagination(BuildContext context) {
-    final Color greyColor = Colors.grey.shade600;
-    final Color borderColor = Colors.grey.shade300;
+    final Color greyColor = context.appColors.onSurfaceVariant;
+    final Color borderColor = context.appColors.inputBorder;
 
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.grey.shade200)),
+        border: Border(top: BorderSide(color: context.appColors.outline)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -322,10 +341,13 @@ class SubscriptionHistoryTable extends StatelessWidget {
             child: OutlinedButton(
               onPressed: history!.hasPreviousPage ? onPreviousPage : null,
               style: OutlinedButton.styleFrom(
-                foregroundColor:
-                    history!.hasPreviousPage ? Colors.black : greyColor,
+                foregroundColor: history!.hasPreviousPage
+                    ? context.appColors.onSurface
+                    : greyColor,
                 side: BorderSide(
-                  color: history!.hasPreviousPage ? Colors.black : borderColor,
+                  color: history!.hasPreviousPage
+                      ? context.appColors.onSurface
+                      : borderColor,
                 ),
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
@@ -338,7 +360,9 @@ class SubscriptionHistoryTable extends StatelessWidget {
               ),
               child: Text(
                 LocaleKeys.previous.tr(),
-                style: const TextStyle(fontSize: 14),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontSize: 14),
               ),
             ),
           ),
@@ -352,10 +376,13 @@ class SubscriptionHistoryTable extends StatelessWidget {
             child: OutlinedButton(
               onPressed: history!.hasNextPage ? onNextPage : null,
               style: OutlinedButton.styleFrom(
-                foregroundColor:
-                    history!.hasNextPage ? Colors.black : greyColor,
+                foregroundColor: history!.hasNextPage
+                    ? context.appColors.onSurface
+                    : greyColor,
                 side: BorderSide(
-                  color: history!.hasNextPage ? Colors.black : borderColor,
+                  color: history!.hasNextPage
+                      ? context.appColors.onSurface
+                      : borderColor,
                 ),
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
@@ -368,7 +395,9 @@ class SubscriptionHistoryTable extends StatelessWidget {
               ),
               child: Text(
                 LocaleKeys.next.tr(),
-                style: const TextStyle(fontSize: 14),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontSize: 14),
               ),
             ),
           ),
@@ -378,7 +407,9 @@ class SubscriptionHistoryTable extends StatelessWidget {
   }
 
   String _formatDate(DateTime? date) {
-    if (date == null) return '-';
+    if (date == null) {
+      return '-';
+    }
     return DateFormat('yyyy/MM/dd').format(date);
   }
 

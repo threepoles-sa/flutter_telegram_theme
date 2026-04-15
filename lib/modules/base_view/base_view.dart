@@ -20,6 +20,7 @@ import 'package:salon_template/modules/base_view/widgets/connectivity_banner.dar
 import 'package:salon_template/modules/base_view/widgets/salon_setup_banner.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
@@ -233,10 +234,11 @@ class BaseView extends StatelessWidget {
                               ),
 
                               Expanded(
-                                child: ElevatedButton(
-                                  style: kElevatedOutlinedButtonTheme,
+                                child: IndicatorButton(
+                                  isLoading: false,
+                                  outlined: false,
                                   onPressed: () => appRouter.maybePop(),
-                                  child: Text(LocaleKeys.cancel.tr()),
+                                  text: (LocaleKeys.cancel.tr()),
                                 ),
                               ),
                             ],

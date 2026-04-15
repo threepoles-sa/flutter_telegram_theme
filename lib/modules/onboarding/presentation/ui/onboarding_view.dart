@@ -24,7 +24,7 @@ import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboar
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_navigation_handler.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_progress_widget.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
-import 'package:salon_template/modules/home/helpers/download_app_helper.dart';
+import 'package:salon_template/themes/v2/app_theme.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -363,262 +363,292 @@ class _OnboardingContentState extends State<_OnboardingContent>
           !state.skipRegistration &&
           state.flowType == OnboardingFlowType.standard &&
           state.currentScreenIndex == 0;
+      final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
-      return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: isWelcomeScreen
-            ? SystemUiOverlayStyle.dark.copyWith(
-                statusBarColor: Colors.transparent,
-                statusBarBrightness: Brightness.light,
-                statusBarIconBrightness: Brightness.dark,
-                systemNavigationBarColor: Colors.white,
-                systemNavigationBarIconBrightness: Brightness.dark,
-              )
-            : SystemUiOverlayStyle.light.copyWith(
-                statusBarColor: Colors.transparent,
-                statusBarBrightness: Brightness.dark,
-                statusBarIconBrightness: Brightness.light,
-                systemNavigationBarColor: kOnBoardingPrimaryColor,
-                systemNavigationBarIconBrightness: Brightness.light,
-              ),
-        child: PopScope(
-          canPop:
-              widget.flowType == OnboardingFlowType.newBranch ||
-              widget.flowType == OnboardingFlowType.newOrganization,
-          onPopInvokedWithResult: (bool didPop, Object? result) async {
-            if (didPop) {
-              return;
-            }
-            // For new branch/organization flows, allow direct pop
-            if (widget.flowType == OnboardingFlowType.newBranch ||
-                widget.flowType == OnboardingFlowType.newOrganization) {
-              return;
-            }
-            await _handleBackButton(context, state);
-          },
-          child: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              Positioned.fill(
-                child: MediaQuery.removePadding(
-                  context: context,
-                  removeTop: true,
-                  removeBottom: true,
-                  child: AnimatedBackground(
-                    key: _backgroundKey,
-                    isExpanded: widget.isBackgroundExpanded,
-                    shakeToken: widget.shakeToken,
-                    // Only show white fade when we're on the Welcome screen
-                    // (new user flow, index 0). For all other starting points
-                    // (including resuming at previousExperience) force the
-                    // dark background to avoid the white flash.
-                    fadeToWhite:
-                        (!state.isCompleteAccount &&
-                            !state.skipRegistration &&
-                            state.flowType == OnboardingFlowType.standard &&
-                            state.currentScreenIndex == 0)
-                        ? widget.fadeToWhite
-                        : false,
-                    onExpandedComplete: null,
-                    onCollapsedComplete: () {
-                      widget.onCollapseBackground();
-                    },
+      return Theme(
+        data: AppTheme.lightTheme,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: isWelcomeScreen
+              ? isDarkTheme
+                    ? SystemUiOverlayStyle.light.copyWith(
+                        statusBarColor: Colors.transparent,
+                        statusBarBrightness: Brightness.dark,
+                        statusBarIconBrightness: Brightness.light,
+                        systemNavigationBarColor: kOnBoardingPrimaryColor,
+                        systemNavigationBarIconBrightness: Brightness.light,
+                      )
+                    : SystemUiOverlayStyle.dark.copyWith(
+                        statusBarColor: Colors.transparent,
+                        statusBarBrightness: Brightness.light,
+                        statusBarIconBrightness: Brightness.dark,
+                        systemNavigationBarColor: Colors.white,
+                        systemNavigationBarIconBrightness: Brightness.dark,
+                      )
+              : SystemUiOverlayStyle.light.copyWith(
+                  statusBarColor: Colors.transparent,
+                  statusBarBrightness: Brightness.dark,
+                  statusBarIconBrightness: Brightness.light,
+                  systemNavigationBarColor: kOnBoardingPrimaryColor,
+                  systemNavigationBarIconBrightness: Brightness.light,
+                ),
+          child: PopScope(
+            canPop:
+                widget.flowType == OnboardingFlowType.newBranch ||
+                widget.flowType == OnboardingFlowType.newOrganization,
+            onPopInvokedWithResult: (bool didPop, Object? result) async {
+              if (didPop) {
+                return;
+              }
+              // For new branch/organization flows, allow direct pop
+              if (widget.flowType == OnboardingFlowType.newBranch ||
+                  widget.flowType == OnboardingFlowType.newOrganization) {
+                return;
+              }
+              await _handleBackButton(context, state);
+            },
+            child: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                Positioned.fill(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    removeBottom: true,
+                    child: AnimatedBackground(
+                      key: _backgroundKey,
+                      isExpanded: widget.isBackgroundExpanded,
+                      shakeToken: widget.shakeToken,
+                      // Only show white fade when we're on the Welcome screen
+                      // (new user flow, index 0). For all other starting points
+                      // (including resuming at previousExperience) force the
+                      // dark background to avoid the white flash.
+                      fadeToWhite:
+                          (!state.isCompleteAccount &&
+                              !state.skipRegistration &&
+                              state.flowType == OnboardingFlowType.standard &&
+                              state.currentScreenIndex == 0)
+                          ? widget.fadeToWhite
+                          : false,
+                      overlayColor: isDarkTheme
+                          ? Theme.of(context).scaffoldBackgroundColor
+                          : Colors.white,
+                      onExpandedComplete: null,
+                      onCollapsedComplete: () {
+                        widget.onCollapseBackground();
+                      },
+                    ),
                   ),
                 ),
-              ),
-              Scaffold(
-                backgroundColor: Colors.transparent,
-                body: BlocConsumer<OnboardingCubit, OnboardingState>(
-                  listener: (BuildContext context, OnboardingState state) {
-                    // Completion is now handled in the button bar
-                    // since we navigate to register in the middle of the flow
-                  },
-                  builder: (BuildContext context, OnboardingState state) {
-                    if (state.error != null &&
-                        !state.isLoading &&
-                        state.content == null) {
-                      return ErrorStateWidget(
-                        errorMessage: state.error,
-                        onRetry: () {
-                          context.read<OnboardingCubit>().initialize();
-                        },
-                      );
-                    }
+                Scaffold(
+                  backgroundColor: Colors.transparent,
+                  body: BlocConsumer<OnboardingCubit, OnboardingState>(
+                    listener: (BuildContext context, OnboardingState state) {
+                      // Completion is now handled in the button bar
+                      // since we navigate to register in the middle of the flow
+                    },
+                    builder: (BuildContext context, OnboardingState state) {
+                      if (state.error != null &&
+                          !state.isLoading &&
+                          state.content == null) {
+                        return ErrorStateWidget(
+                          errorMessage: state.error,
+                          onRetry: () {
+                            context.read<OnboardingCubit>().initialize();
+                          },
+                        );
+                      }
 
-                    // Adjust this value to control where fade starts (higher = more fade)
-                    const double fadeHeight = 90.0;
-                    // Height where content is completely hidden
-                    const double completeHideHeight = 30.0;
+                      // Adjust this value to control where fade starts (higher = more fade)
+                      const double fadeHeight = 90.0;
+                      // Height where content is completely hidden
+                      const double completeHideHeight = 30.0;
 
-                    return SafeArea(
-                      child: Column(
-                        children: <Widget>[
-                          // Progress Widget
-                          AnimatedBuilder(
-                            animation: _fadeController,
-                            builder: (BuildContext context, Widget? child) {
-                              final double opacity =
-                                  !state.isCompleteAccount &&
-                                      !state.skipRegistration
-                                  ? _screen2FadeAnimation.value
-                                  : 1.0;
-                              return Opacity(opacity: opacity, child: child);
-                            },
-                            child: Builder(
-                              builder: (BuildContext context) {
-                                final String? sectionKey =
-                                    OnboardingScreenBuilder.getSectionKeyAt(
-                                      state.currentScreenIndex,
-                                      state.content,
-                                      state.isCompleteAccount,
-                                      skipRegistration: state.skipRegistration,
-                                      flowType: state.flowType,
-                                    );
-                                final OnboardingScreenConfig? config =
-                                    sectionKey != null
-                                    ? OnboardingScreenConfig.getConfigByKey(
-                                        sectionKey,
-                                      )
-                                    : null;
-
-                                if (config == null)
-                                  return const SizedBox.shrink();
-
-                                return OnboardingProgressWidget(
-                                  currentScreenType: config.type,
-                                  screenId: config.screenId,
-                                  isCompleteAccount: state.isCompleteAccount,
-                                  skipRegistration: state.skipRegistration,
-                                  content: state.content,
-                                );
-                              },
-                            ),
-                          ),
-                          Expanded(
-                            // Add gradient fade at bottom to prevent harsh cutoff from button bar
-                            child: ShaderMask(
-                              shaderCallback: (Rect bounds) {
-                                // No shader mask for Welcome screen - show full solid background
-                                if (!state.isCompleteAccount &&
-                                    !state.skipRegistration &&
-                                    state.currentScreenIndex == 0) {
-                                  return const LinearGradient(
-                                    colors: <Color>[Colors.black, Colors.black],
-                                    stops: <double>[0.0, 1.0],
-                                  ).createShader(bounds);
-                                }
-                                // No gradient needed for Register/CompleteAccount step screens
-                                final String? currentSectionKey =
-                                    OnboardingScreenBuilder.getSectionKeyAt(
-                                      state.currentScreenIndex,
-                                      state.content,
-                                      state.isCompleteAccount,
-                                      skipRegistration: state.skipRegistration,
-                                      flowType: state.flowType,
-                                    );
-                                final OnboardingScreenConfig? currentConfig =
-                                    currentSectionKey != null
-                                    ? OnboardingScreenConfig.getConfigByKey(
-                                        currentSectionKey,
-                                      )
-                                    : null;
-                                final bool isFixedFormScreen =
-                                    currentConfig?.type ==
-                                        OnboardingScreenType.registerStep1 ||
-                                    currentConfig?.type ==
-                                        OnboardingScreenType.registerStep2 ||
-                                    currentConfig?.type ==
-                                        OnboardingScreenType.otpVerification ||
-                                    currentConfig?.type ==
-                                        OnboardingScreenType
-                                            .completeAccountStep1 ||
-                                    currentConfig?.type ==
-                                        OnboardingScreenType
-                                            .completeAccountStep2;
-                                if (isFixedFormScreen) {
-                                  // No shader needed for these screens
-                                  return const LinearGradient(
-                                    colors: <Color>[Colors.black, Colors.black],
-                                    stops: <double>[0.0, 1.0],
-                                  ).createShader(bounds);
-                                }
-                                // Start fading at this point
-                                final double fadeStart =
-                                    (bounds.height - fadeHeight) /
-                                    bounds.height;
-                                // Completely hide content at this point
-                                final double completeHideStart =
-                                    (bounds.height - completeHideHeight) /
-                                    bounds.height;
-
-                                return LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: <Color>[
-                                    Colors.black, // Opaque (alpha = 1.0)
-                                    Colors.black, // Still opaque at fade start
-                                    Colors
-                                        .transparent, // Fully transparent at hide start
-                                  ],
-                                  stops: <double>[
-                                    0.0,
-                                    fadeStart.clamp(0.0, 1.0),
-                                    completeHideStart.clamp(0.0, 1.0),
-                                  ],
-                                ).createShader(bounds);
-                              },
-                              blendMode: BlendMode.dstIn,
-                              child: PageView(
-                                controller: widget.pageController,
-                                physics: const NeverScrollableScrollPhysics(),
-                                onPageChanged: (int index) {
-                                  // Trigger shake animation when page changes
-                                  widget.onTriggerShake();
-                                },
-                                children: _buildPageViewChildren(
-                                  context,
-                                  state,
-                                ),
-                              ),
-                            ),
-                          ),
-                          // Show button bar for all screens except Welcome screen (only in new user flow)
-                          if (state.isCompleteAccount ||
-                              state.skipRegistration ||
-                              state.flowType == OnboardingFlowType.newBranch ||
-                              state.flowType ==
-                                  OnboardingFlowType.newOrganization ||
-                              state.currentScreenIndex > 0)
+                      return SafeArea(
+                        child: Column(
+                          children: <Widget>[
+                            // Progress Widget
                             AnimatedBuilder(
                               animation: _fadeController,
                               builder: (BuildContext context, Widget? child) {
                                 final double opacity =
                                     !state.isCompleteAccount &&
-                                        !state.skipRegistration &&
-                                        state.flowType ==
-                                            OnboardingFlowType.standard
+                                        !state.skipRegistration
                                     ? _screen2FadeAnimation.value
                                     : 1.0;
                                 return Opacity(opacity: opacity, child: child);
                               },
-                              child: OnboardingButtonBar(
-                                state: state,
-                                collapseBackground: widget.onCollapseBackground,
-                                reverseBackgroundAnimation: () async {
-                                  _fadeController.reverse();
-                                  await Future.delayed(
-                                    kOnboardingTransitionDuration,
+                              child: Builder(
+                                builder: (BuildContext context) {
+                                  final String? sectionKey =
+                                      OnboardingScreenBuilder.getSectionKeyAt(
+                                        state.currentScreenIndex,
+                                        state.content,
+                                        state.isCompleteAccount,
+                                        skipRegistration:
+                                            state.skipRegistration,
+                                        flowType: state.flowType,
+                                      );
+                                  final OnboardingScreenConfig? config =
+                                      sectionKey != null
+                                      ? OnboardingScreenConfig.getConfigByKey(
+                                          sectionKey,
+                                        )
+                                      : null;
+
+                                  if (config == null)
+                                    return const SizedBox.shrink();
+
+                                  return OnboardingProgressWidget(
+                                    currentScreenType: config.type,
+                                    screenId: config.screenId,
+                                    isCompleteAccount: state.isCompleteAccount,
+                                    skipRegistration: state.skipRegistration,
+                                    content: state.content,
                                   );
                                 },
-                                setFadeToWhite: widget.onSetFadeToWhite,
                               ),
                             ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ).webMax(),
-            ],
+                            Expanded(
+                              // Add gradient fade at bottom to prevent harsh cutoff from button bar
+                              child: ShaderMask(
+                                shaderCallback: (Rect bounds) {
+                                  // No shader mask for Welcome screen - show full solid background
+                                  if (!state.isCompleteAccount &&
+                                      !state.skipRegistration &&
+                                      state.currentScreenIndex == 0) {
+                                    return const LinearGradient(
+                                      colors: <Color>[
+                                        Colors.black,
+                                        Colors.black,
+                                      ],
+                                      stops: <double>[0.0, 1.0],
+                                    ).createShader(bounds);
+                                  }
+                                  // No gradient needed for Register/CompleteAccount step screens
+                                  final String? currentSectionKey =
+                                      OnboardingScreenBuilder.getSectionKeyAt(
+                                        state.currentScreenIndex,
+                                        state.content,
+                                        state.isCompleteAccount,
+                                        skipRegistration:
+                                            state.skipRegistration,
+                                        flowType: state.flowType,
+                                      );
+                                  final OnboardingScreenConfig? currentConfig =
+                                      currentSectionKey != null
+                                      ? OnboardingScreenConfig.getConfigByKey(
+                                          currentSectionKey,
+                                        )
+                                      : null;
+                                  final bool isFixedFormScreen =
+                                      currentConfig?.type ==
+                                          OnboardingScreenType.registerStep1 ||
+                                      currentConfig?.type ==
+                                          OnboardingScreenType.registerStep2 ||
+                                      currentConfig?.type ==
+                                          OnboardingScreenType
+                                              .otpVerification ||
+                                      currentConfig?.type ==
+                                          OnboardingScreenType
+                                              .completeAccountStep1 ||
+                                      currentConfig?.type ==
+                                          OnboardingScreenType
+                                              .completeAccountStep2;
+                                  if (isFixedFormScreen) {
+                                    // No shader needed for these screens
+                                    return const LinearGradient(
+                                      colors: <Color>[
+                                        Colors.black,
+                                        Colors.black,
+                                      ],
+                                      stops: <double>[0.0, 1.0],
+                                    ).createShader(bounds);
+                                  }
+                                  // Start fading at this point
+                                  final double fadeStart =
+                                      (bounds.height - fadeHeight) /
+                                      bounds.height;
+                                  // Completely hide content at this point
+                                  final double completeHideStart =
+                                      (bounds.height - completeHideHeight) /
+                                      bounds.height;
+
+                                  return LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: <Color>[
+                                      Colors.black, // Opaque (alpha = 1.0)
+                                      Colors
+                                          .black, // Still opaque at fade start
+                                      Colors
+                                          .transparent, // Fully transparent at hide start
+                                    ],
+                                    stops: <double>[
+                                      0.0,
+                                      fadeStart.clamp(0.0, 1.0),
+                                      completeHideStart.clamp(0.0, 1.0),
+                                    ],
+                                  ).createShader(bounds);
+                                },
+                                blendMode: BlendMode.dstIn,
+                                child: PageView(
+                                  controller: widget.pageController,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  onPageChanged: (int index) {
+                                    // Trigger shake animation when page changes
+                                    widget.onTriggerShake();
+                                  },
+                                  children: _buildPageViewChildren(
+                                    context,
+                                    state,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            // Show button bar for all screens except Welcome screen (only in new user flow)
+                            if (state.isCompleteAccount ||
+                                state.skipRegistration ||
+                                state.flowType ==
+                                    OnboardingFlowType.newBranch ||
+                                state.flowType ==
+                                    OnboardingFlowType.newOrganization ||
+                                state.currentScreenIndex > 0)
+                              AnimatedBuilder(
+                                animation: _fadeController,
+                                builder: (BuildContext context, Widget? child) {
+                                  final double opacity =
+                                      !state.isCompleteAccount &&
+                                          !state.skipRegistration &&
+                                          state.flowType ==
+                                              OnboardingFlowType.standard
+                                      ? _screen2FadeAnimation.value
+                                      : 1.0;
+                                  return Opacity(
+                                    opacity: opacity,
+                                    child: child,
+                                  );
+                                },
+                                child: OnboardingButtonBar(
+                                  state: state,
+                                  collapseBackground:
+                                      widget.onCollapseBackground,
+                                  reverseBackgroundAnimation: () async {
+                                    _fadeController.reverse();
+                                    await Future.delayed(
+                                      kOnboardingTransitionDuration,
+                                    );
+                                  },
+                                  setFadeToWhite: widget.onSetFadeToWhite,
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ).webMax(),
+              ],
+            ),
           ),
         ),
       );

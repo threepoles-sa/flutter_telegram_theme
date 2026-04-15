@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/widgets/subscription_badge.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
@@ -45,16 +46,18 @@ class CampaignTypeCard extends StatelessWidget {
     mainAxisAlignment: MainAxisAlignment.center,
     crossAxisAlignment: CrossAxisAlignment.center,
     children: <Widget>[
-      RichText(
-        text: TextSpan(
+      Text.rich(
+        TextSpan(
           style: textTheme.titleLarge?.copyWith(color: colorScheme.tertiary),
           text: LocaleKeys.campaign_discount.tr(),
           children: <TextSpan>[TextSpan(text: ' ${type.discountPercentage}%')],
         ),
       ), // Maximum discount note
-      RichText(
-        text: TextSpan(
-          style: textTheme.bodySmall?.copyWith(color: kDarkWhiteColor500),
+      Text.rich(
+        TextSpan(
+          style: textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
           text: '${LocaleKeys.campaign_maximum.tr()} ',
           children: <InlineSpan>[
             WidgetSpan(
@@ -62,7 +65,7 @@ class CampaignTypeCard extends StatelessWidget {
                 value: type.maxDiscountAmount,
                 currency: currency,
                 valueStyle: textTheme.bodyMedium?.copyWith(
-                  color: kDarkWhiteColor500,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -114,9 +117,11 @@ class CampaignTypeCard extends StatelessWidget {
           children: <Widget>[
             Icon(Icons.check, size: 16, color: colorScheme.tertiary),
             Expanded(
-              child: RichText(
-                text: TextSpan(
-                  style: textTheme.bodyMedium?.copyWith(color: kBlackColor),
+              child: Text.rich(
+                TextSpan(
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                  ),
                   children: <InlineSpan>[
                     TextSpan(text: LocaleKeys.campaign_publish_video.tr()),
                     const WidgetSpan(
@@ -145,6 +150,7 @@ class CampaignTypeCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
     final TextTheme textTheme = theme.textTheme;
+    final AppColors appColors = theme.extension<AppColors>()!;
 
     return Stack(
       children: <Widget>[
@@ -157,16 +163,18 @@ class CampaignTypeCard extends StatelessWidget {
             border:
                 border ??
                 Border.all(
-                  color: isSelected == true ? kPrimaryColor : kBlackColor750,
+                  color: isSelected == true
+                      ? appColors.primary
+                      : appColors.inputBorder,
                   width: isSelected == true ? 2 : 1,
                 ),
             color: isSelected == true
-                ? kPrimaryColor.withValues(alpha: 0.05)
+                ? appColors.primaryContainerSubtle
                 : Colors.transparent,
             boxShadow: isSelected == true
                 ? <BoxShadow>[
                     BoxShadow(
-                      color: kPrimaryColor.withValues(alpha: 0.1),
+                      color: appColors.primaryContainerMuted,
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -180,8 +188,8 @@ class CampaignTypeCard extends StatelessWidget {
                     spacing: 8,
                     children: <Widget>[
                       packageTitle(textTheme, colorScheme),
-                      const Divider(
-                        color: kBlackColor700,
+                      Divider(
+                        color: appColors.disabledBackground,
                         endIndent: 30,
                         indent: 30,
                         height: 1,
@@ -211,7 +219,10 @@ class CampaignTypeCard extends StatelessWidget {
                         Expanded(
                           flex: 1,
                           child: Center(
-                            child: Container(width: 1, color: kBlackColor700),
+                            child: Container(
+                              width: 1,
+                              color: appColors.disabledBackground,
+                            ),
                           ),
                         ),
 

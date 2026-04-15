@@ -23,14 +23,14 @@ class ClientCard extends StatefulWidget {
   final bool isLoading;
 
   const ClientCard({
-    Key? key,
+    super.key,
     this.client,
     this.selected = false,
     this.onTap,
     this.titleStyle,
     this.subtitleStyle,
     this.isLoading = false,
-  }) : super(key: key);
+  });
 
   @override
   State<ClientCard> createState() => _ClientCardState();
@@ -47,9 +47,7 @@ class _ClientCardState extends State<ClientCard> {
     final Client displayClient =
         widget.client ?? Client(dialCode: '', name: '', phoneNumber: '');
     final String name = (displayClient.name ?? '').trim();
-    final String phone =
-        displayClient.fullPhoneNumber
-            .trim();
+    final String phone = displayClient.fullPhoneNumber.trim();
     final String title = name.isNotEmpty
         ? name
         : (phone.isNotEmpty ? phone.formatPhoneNumber : 'Clients');
@@ -73,13 +71,16 @@ class _ClientCardState extends State<ClientCard> {
     final String waNumber = digitsOnly.replaceAll('+', '');
     final bool hasPhone = digitsOnly.isNotEmpty;
     final bool actionsEnabled = !widget.isLoading && hasPhone;
-    final Color iconColor = (widget.isLoading || !hasPhone)
-        ? kDarkWhiteColor500.withOpacity(0.45)
-        : kBlackColor;
 
     // Action container style matches GlobalFilterButton
     final ThemeData theme = Theme.of(context);
     final ChipThemeData chipTheme = ChipTheme.of(context);
+    final Color enabledIconColor =
+        chipTheme.labelStyle?.color ?? theme.colorScheme.onSurface;
+    final Color disabledIconColor = enabledIconColor.withOpacity(0.45);
+    final Color iconColor = (widget.isLoading || !hasPhone)
+        ? disabledIconColor
+        : enabledIconColor;
     final Color actionBackgroundColor = widget.isLoading
         ? (chipTheme.disabledColor ??
               chipTheme.backgroundColor ??

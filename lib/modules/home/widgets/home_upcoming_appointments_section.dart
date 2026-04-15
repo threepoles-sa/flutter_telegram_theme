@@ -12,6 +12,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/home/cubit/home_cubit.dart';
 import 'package:salon_template/modules/home/widgets/home_section_header.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/widgets/empty_state.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
@@ -64,9 +65,6 @@ class HomeUpcomingAppointmentsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final TextTheme textTheme = theme.textTheme;
-    final ColorScheme colors = theme.colorScheme;
     final bool hasAppointments = items.isNotEmpty;
 
     // Use dummy data when loading
@@ -131,15 +129,15 @@ class HomeUpcomingAppointmentsSection extends StatelessWidget {
                                         width: 20,
                                         height: 20,
                                         colorFilter: ColorFilter.mode(
-                                          colors.onSurface,
+                                          context.appColors.onSurface,
                                           BlendMode.srcIn,
                                         ),
                                       ),
                                       Flexible(
                                         child: Text(
                                           LocaleKeys.after_midnight.tr(),
-                                          style: textTheme.titleSmall?.copyWith(
-                                            color: colors.onSurface,
+                                          style: context.textTheme.titleSmall?.copyWith(
+                                          color: context.appColors.onSurface,
                                           ),
                                         ),
                                       ),
@@ -211,9 +209,7 @@ class _AppointmentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final TextTheme textTheme = theme.textTheme;
-    final ColorScheme colors = theme.colorScheme;
+
 
     final String displayName = specialist?.name ?? '';
     final String? avatarUrl =
@@ -224,8 +220,8 @@ class _AppointmentTile extends StatelessWidget {
       ...services,
       ...servicesPackages,
     ];
-    const TextStyle servicesTextStyle = TextStyle(
-      color: kDarkWhiteColor500,
+    final TextStyle servicesTextStyle = TextStyle(
+      color: context.appColors.onSurfaceSecondary,
       fontSize: 11,
       fontWeight: FontWeight.normal,
     );
@@ -239,8 +235,8 @@ class _AppointmentTile extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 4, bottom: 2),
             child: Text(
               dayHeader!,
-              style: textTheme.titleSmall?.copyWith(
-                color: colors.onSurface.withOpacity(0.75),
+              style: context.textTheme.titleSmall?.copyWith(
+                color: context.appColors.onSurface.withValues(alpha: 0.75),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -262,7 +258,7 @@ class _AppointmentTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              border: Border.all(color: colors.outline),
+              border: Border.all(color: context.appColors.outline),
               borderRadius: kDefaultRadius,
             ),
             child: Row(
@@ -288,7 +284,7 @@ class _AppointmentTile extends StatelessWidget {
                                       horizontal: 12,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: kWhiteColor100,
+                                      color: context.appColors.surfaceContainer,
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: Center(
@@ -311,7 +307,7 @@ class _AppointmentTile extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(50),
                                     border: Border.all(
-                                      color: kWhiteColor100,
+                                      color: context.appColors.outlineVariant,
                                       width: 1,
                                     ),
                                   ),
@@ -329,9 +325,9 @@ class _AppointmentTile extends StatelessWidget {
                 // Time
                 Builder(
                   builder: (BuildContext _) {
-                    final TextStyle? textStyle = textTheme.bodyMedium?.copyWith(
+                    final TextStyle? textStyle = context.textTheme.bodyMedium?.copyWith(
                       fontSize: 17,
-                      color: colors.onSecondary,
+                      color: context.appColors.primary,
                     );
                     final String fullTime = reservation.startTime
                         .formatDateToTime(timeFormat: timeFormat);
@@ -347,7 +343,7 @@ class _AppointmentTile extends StatelessWidget {
                         vertical: period.isNotEmpty ? 8 : 14,
                       ),
                       decoration: BoxDecoration(
-                        color: colors.primaryContainer,
+                        color: context.appColors.secondaryContainer,
                         borderRadius: kDefaultRadius,
                       ),
                       child: Column(

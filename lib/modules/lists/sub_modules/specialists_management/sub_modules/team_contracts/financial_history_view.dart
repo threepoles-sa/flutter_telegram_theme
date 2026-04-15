@@ -27,12 +27,13 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
 import 'package:salon_template/core/refresh/stale_key.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
+import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/specialists/contract_card.dart';
 import 'package:salon_template/widgets/specialists/incentive_card.dart';
-import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
@@ -43,7 +44,6 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:world_countries/world_countries.dart';
 
 part './pages/financial_history_contracts_page.dart';
@@ -120,10 +120,13 @@ class _FinancialHistoryContractsStandaloneViewState
       fontWeight: FontWeight.w500,
     );
     final TextStyle? emptyListDescriptionTextStyle = textTheme.titleMedium
-        ?.copyWith(color: kGrayColor500, fontWeight: FontWeight.w400);
+        ?.copyWith(
+          color: context.appColors.onSurfaceVariant,
+          fontWeight: FontWeight.w400,
+        );
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<FinancialHistoryCubit>(
@@ -245,10 +248,13 @@ class _FinancialHistoryIncentivesStandaloneViewState
       fontWeight: FontWeight.w500,
     );
     final TextStyle? emptyListDescriptionTextStyle = textTheme.titleMedium
-        ?.copyWith(color: kGrayColor500, fontWeight: FontWeight.w400);
+        ?.copyWith(
+          color: context.appColors.onSurfaceVariant,
+          fontWeight: FontWeight.w400,
+        );
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<FinancialHistoryCubit>(
@@ -381,10 +387,13 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
       fontWeight: FontWeight.w500,
     );
     final TextStyle? emptyListDescriptionTextStyle = textTheme.titleMedium
-        ?.copyWith(color: kGrayColor500, fontWeight: FontWeight.w400);
+        ?.copyWith(
+          color: context.appColors.onSurfaceVariant,
+          fontWeight: FontWeight.w400,
+        );
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<FinancialHistoryCubit>(
@@ -534,7 +543,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                     LocaleKeys.incentives,
                                   ],
                                   controller: tabController,
-                                  backgroundColor: Colors.transparent,
+                                  backgroundColor: kTransparent,
                                   fillWidth: true,
                                   slim: true,
                                   onTap: (int index) {
@@ -883,6 +892,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
         itemBuilder: (BuildContext context, int index) {
           final User specialist = activeSpecialists[index];
           return CustomListTile(
+            backgroundColor: AppPalette.transparent,
             leadingHeight: 80,
             selectable: false,
             margin: const EdgeInsets.symmetric(vertical: 6),

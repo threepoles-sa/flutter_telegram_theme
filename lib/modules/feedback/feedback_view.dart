@@ -15,7 +15,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
-// env import removed (unused)
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/models/fider/fider_tag.dart';
@@ -26,14 +26,15 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
-import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/widgets/feedback_card.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 
 @RoutePage()
@@ -122,6 +123,7 @@ class _FeedbackViewState extends State<FeedbackView> {
     FeedbackState state,
     Function(String? result) onSelected,
   ) async {
+    final AppColors appColors = context.appColors;
     String? localSelected = state.selectedTagSlugs.isNotEmpty
         ? state.selectedTagSlugs.first
         : null;
@@ -145,13 +147,14 @@ class _FeedbackViewState extends State<FeedbackView> {
                       decoration: BoxDecoration(
                         border: Border.all(
                           color: localSelected == null
-                              ? kPrimaryColor
-                              : kLighterGrayColor,
+                              ? appColors.primary
+                              : appColors.pinCellBackground,
                           width: 1.5,
                         ),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: RadioListTile<String?>(
+                        tileColor: AppPalette.transparent,
                         value: null,
                         groupValue: localSelected,
                         title: Text(LocaleKeys.all_posts.tr()),
@@ -171,8 +174,8 @@ class _FeedbackViewState extends State<FeedbackView> {
                     decoration: BoxDecoration(
                       border: Border.all(
                         color: localSelected == tag.slug
-                            ? kPrimaryColor
-                            : kLighterGrayColor,
+                            ? appColors.primary
+                            : appColors.pinCellBackground,
                         width: 1.5,
                       ),
                       borderRadius: BorderRadius.circular(8),
@@ -201,13 +204,14 @@ class _FeedbackViewState extends State<FeedbackView> {
                 children: <Widget>[
                   Expanded(
                     flex: 4,
-                    child: ElevatedButton(
+                    child: IndicatorButton(
+                      isLoading: false,
                       onPressed: () {
                         // Call the callback instead of popping with result to avoid
                         onSelected(localSelected);
                         Navigator.of(sheetContext).maybePop();
                       },
-                      child: Text(LocaleKeys.confirm.tr()),
+                      text: LocaleKeys.confirm.tr(),
                     ),
                   ),
 
@@ -216,15 +220,16 @@ class _FeedbackViewState extends State<FeedbackView> {
                   // Reset button
                   Expanded(
                     flex: 2,
-                    child: ElevatedButton(
+                    child: IndicatorButton(
+                      isLoading: false,
+                      outlined: true,
                       onPressed: () {
                         // Navigator.of(sheetContext).pop(null);
                         setState(() {
                           localSelected = null;
                         });
                       },
-                      style: kElevatedOutlinedButtonTheme,
-                      child: Text(LocaleKeys.reset.tr()),
+                      text: LocaleKeys.reset.tr(),
                     ),
                   ),
                 ],
@@ -240,9 +245,10 @@ class _FeedbackViewState extends State<FeedbackView> {
   Widget build(BuildContext context) {
     final ThemeData theme = context.appTheme;
     final TextTheme textTheme = theme.textTheme;
+    final AppColors appColors = context.appColors;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.suggestions_and_complaints.tr()),
@@ -339,14 +345,15 @@ class _FeedbackViewState extends State<FeedbackView> {
                                 margin: const EdgeInsetsDirectional.only(
                                   start: 8,
                                 ),
-                                decoration: kContainerDecoration.copyWith(
-                                  color: kWhiteColor,
-                                  border: Border.all(
-                                    color: kWhiteColor200,
-                                    width: 1,
-                                  ),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
+                                decoration: containerDecoration(context)
+                                    .copyWith(
+                                      color: appColors.surface,
+                                      border: Border.all(
+                                        color: appColors.outline,
+                                        width: 1,
+                                      ),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
                                 child: GestureDetector(
                                   onTap: () {
                                     _searchController.clear();
@@ -359,7 +366,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                                   child: Text(
                                     LocaleKeys.clear_all.tr(),
                                     style: textTheme.bodyMedium?.copyWith(
-                                      color: kRedColor,
+                                      color: appColors.error,
                                     ),
                                   ),
                                 ),
@@ -476,7 +483,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                               child: Text(
                                 text,
                                 style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(color: kDarkWhiteColor500),
+                                    ?.copyWith(color: appColors.onSurfaceHint),
                               ),
                             ),
                         dragText: LocaleKeys.pull_to_refresh.tr(),
@@ -617,7 +624,7 @@ class _FeedbackViewState extends State<FeedbackView> {
   ) async {
     final ThemeData theme = context.appTheme;
     final TextTheme textTheme = theme.textTheme;
-    final ButtonStyle? elevatedButtonStyle = theme.elevatedButtonTheme.style;
+    final AppColors appColors = context.appColors;
     FiderViewOption? localSelectedView = state.viewOption;
 
     await CustomBottomSheet.show(
@@ -630,7 +637,9 @@ class _FeedbackViewState extends State<FeedbackView> {
           children: <Widget>[
             Text(
               LocaleKeys.order_posts_by.tr(),
-              style: textTheme.titleMedium?.copyWith(color: kDarkWhiteColor500),
+              style: textTheme.titleMedium?.copyWith(
+                color: appColors.onSurfaceHint,
+              ),
             ),
             kVerticalSpace,
 
@@ -648,7 +657,6 @@ class _FeedbackViewState extends State<FeedbackView> {
                         localSelectedView = value;
                       });
                     },
-                    textTheme,
                   ),
 
                   // Recent
@@ -658,7 +666,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                     setState(() {
                       localSelectedView = value;
                     });
-                  }, textTheme),
+                  }),
 
                   // My Votes
                   _buildOrderOption(
@@ -669,7 +677,6 @@ class _FeedbackViewState extends State<FeedbackView> {
                         localSelectedView = value;
                       });
                     },
-                    textTheme,
                   ),
 
                   // Most Discussed
@@ -681,7 +688,6 @@ class _FeedbackViewState extends State<FeedbackView> {
                         localSelectedView = value;
                       });
                     },
-                    textTheme,
                   ),
 
                   // Trending
@@ -693,7 +699,6 @@ class _FeedbackViewState extends State<FeedbackView> {
                         localSelectedView = value;
                       });
                     },
-                    textTheme,
                   ),
                 ],
               ),
@@ -705,14 +710,15 @@ class _FeedbackViewState extends State<FeedbackView> {
                   // Apply button
                   Expanded(
                     flex: 4,
-                    child: ElevatedButton(
+                    child: IndicatorButton(
+                      isLoading: false,
                       onPressed: () {
                         // Use the callback so caller can decide how to apply
                         onSelected(localSelectedView);
                         // close the sheet
                         Navigator.of(sheetContext).maybePop();
                       },
-                      child: Text(LocaleKeys.show_results.tr()),
+                      text: LocaleKeys.show_results.tr(),
                     ),
                   ),
                   kHorizontalSpace,
@@ -720,17 +726,13 @@ class _FeedbackViewState extends State<FeedbackView> {
                   // Reset button
                   Expanded(
                     flex: 2,
-                    child: ElevatedButton(
+                    child: IndicatorButton(
+                      isLoading: false,
+                      outlined: true,
                       onPressed: () => setState(
                         () => localSelectedView = FiderViewOption.mostWanted,
                       ),
-                      style: kElevatedOutlinedButtonTheme,
-                      child: Text(
-                        LocaleKeys.reset.tr(),
-                        style: elevatedButtonStyle?.textStyle
-                            ?.resolve(WidgetState.values.toSet())
-                            ?.copyWith(color: kDarkWhiteColor500),
-                      ),
+                      text: LocaleKeys.reset.tr(),
                     ),
                   ),
                 ],
@@ -746,17 +748,19 @@ class _FeedbackViewState extends State<FeedbackView> {
     FiderViewOption? selectedView,
     FiderViewOption option,
     void Function(FiderViewOption?) onChanged,
-    TextTheme textTheme,
   ) => Container(
     margin: const EdgeInsets.only(bottom: 16),
     decoration: BoxDecoration(
       border: Border.all(
-        color: selectedView == option ? kPrimaryColor : kLighterGrayColor,
+        color: selectedView == option
+            ? context.appColors.primary
+            : context.appColors.pinCellBackground,
         width: 1.5,
       ),
       borderRadius: BorderRadius.circular(8),
     ),
     child: RadioListTile<FiderViewOption?>(
+      tileColor: AppPalette.transparent,
       value: option,
       groupValue: selectedView,
       title: Text(_localizeFiderOption(option)),

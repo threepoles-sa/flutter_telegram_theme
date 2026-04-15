@@ -4,14 +4,13 @@ import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/core/refresh/refresh_manager.dart';
-import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:intl/intl.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
-import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
@@ -23,7 +22,6 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -33,7 +31,6 @@ part 'reservation_details_state.dart';
 class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
   final ReservationRepository _reservationRepository;
   final UserRepository _userRepository;
-  final ServicesRepository _servicesRepository;
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
       ? GetIt.I<EventSender>()
@@ -43,7 +40,6 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
   ReservationDetailsCubit(
     this._reservationRepository,
     this._userRepository,
-    this._servicesRepository,
     this._userSettingsCubit,
   ) : super(const ReservationDetailsState());
 
@@ -115,9 +111,6 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
   Future<void> _loadAllDataFromApi(String id) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     try {
-      final UserPreferences userPreferences =
-          GetIt.I<UserSettingsCubit>().state.userPreferences;
-
       final List<Future<dynamic>> futures = <Future>[
         _reservationRepository
             .getReservation(id)
@@ -125,22 +118,6 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
               (Either<ApiException, Reservation> value) => value.fold(
                 (ApiException l) => l,
                 (Reservation reservation) => reservation,
-              ),
-            ),
-        _servicesRepository
-            .getAllServices(userPreferences: userPreferences)
-            .then(
-              (Either<ApiException, List<Service>> value) => value.fold(
-                (ApiException l) => <Service>[],
-                (List<Service> services) => services,
-              ),
-            ),
-        _servicesRepository
-            .getAllServicesPackages(userPreferences: userPreferences)
-            .then(
-              (Either<ApiException, List<ServicesPackage>> value) => value.fold(
-                (ApiException l) => <ServicesPackage>[],
-                (List<ServicesPackage> packages) => packages,
               ),
             ),
       ];
@@ -161,17 +138,17 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
       }
 
       final Reservation rawReservation = results[0] as Reservation;
-      final List<Service> allServices = results[1] as List<Service>;
-      final List<ServicesPackage> allServicesPackages =
-          results[2] as List<ServicesPackage>;
 
       final Reservation populatedReservation = rawReservation.copyWith(
-        services: allServices.getServicesByOrderItems(
+        services: rawReservation.services.getServicesByOrderItems(
           rawReservation.orderItems,
+          fallbackServices: rawReservation.services,
         ),
-        servicesPackage: allServicesPackages.getServicesPackagesByOrderItems(
-          rawReservation.orderItems,
-        ),
+        servicesPackage: rawReservation.servicesPackage
+            .getServicesPackagesByOrderItems(
+              rawReservation.orderItems,
+              fallbackPackages: rawReservation.servicesPackage,
+            ),
       );
 
       await _loadUsersAndEmitFinalState(populatedReservation);
@@ -383,7 +360,9 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
                       ),
                     );
 
-              logger.i('rrr Reservation completed successfully: ${newReservation.toJson()}');
+              logger.i(
+                'rrr Reservation completed successfully: ${newReservation.toJson()}',
+              );
               _eventSender?.addEvent(
                 AnalyticsEvent(_eventTags.confirmAppointmentSuccessfull),
               );

@@ -137,17 +137,13 @@ class BorderlessTextField extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8.0),
                     decoration: BoxDecoration(
                       color: useOnboardingTheme
-                          ? const Color(
-                              0x14FFFFFF,
-                            ) // OnboardingStyles.cardColor
-                          : kInputBackgroundColor,
+                          ? context.appColors.onboardingCardBackground
+                          : context.appColors.surfaceContainer,
                       borderRadius: kDefaultRadius,
                       border: Border.all(
                         color: useOnboardingTheme
-                            ? const Color(
-                                0x1FFFFFFF,
-                              ) // OnboardingStyles.cardStroke
-                            : kWhiteColor200,
+                            ? context.appColors.onboardingCardBorder
+                            : context.appColors.outline,
                       ),
                     ),
                     child: Row(
@@ -192,7 +188,7 @@ class BorderlessTextField extends StatelessWidget {
                                     .setErrorMessage(error);
                                 return error.isBlank ? null : '';
                               },
-                              cursorColor: kSecondaryColor,
+                              cursorColor: context.appColors.secondary,
                               textInputAction: textInputAction,
                               focusNode: focusNode,
                               obscureText: isTextObscure,
@@ -200,11 +196,14 @@ class BorderlessTextField extends StatelessWidget {
                               onTapOutside: (PointerDownEvent details) =>
                                   FocusScope.of(context).unfocus(),
                               style:
+                                 
                                   style ??
                                   (useOnboardingTheme
                                       ? context.textTheme.bodyLarge?.copyWith(
-                                          color: Colors.white,
-                                        )
+                                            color: context
+                                              .appColors
+                                              .onOnboardingCard,
+                                          )
                                       : null),
                               decoration:
                                   inputDecoration ??
@@ -214,42 +213,37 @@ class BorderlessTextField extends StatelessWidget {
                                     focusedBorder: InputBorder.none,
                                     focusedErrorBorder: InputBorder.none,
                                     disabledBorder: InputBorder.none,
-                                    errorStyle: const TextStyle(
-                                      height: 0,
-                                      fontSize: 0,
-                                    ),
+                                    errorStyle: context.appTextStyles.bodySmall
+                                        .copyWith(
+                                          height: 0,
+                                          fontSize: 0,
+                                          color: kTransparent,
+                                        ),
                                     label: labelWidget != null
                                         ? DefaultTextStyle(
-                                            style:
-                                                context.textTheme.labelLarge
-                                                    ?.copyWith(
-                                                      color: kBlackColor,
-                                                      fontSize: 16,
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                    ) ??
-                                                const TextStyle(
-                                                  fontSize: 16,
-                                                  color: kBlackColor,
-                                                  fontWeight: FontWeight.w400,
+                                            style: context
+                                                .appTextStyles
+                                                .labelLarge
+                                                .copyWith(
+                                                  color: context
+                                                      .appColors
+                                                      .onSurface,
                                                 ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            softWrap: false,
                                             child: labelWidget!,
                                           )
                                         : null,
                                     hint: hintText != null
                                         ? DefaultTextStyle(
-                                            style:
-                                                context.textTheme.labelLarge
-                                                    ?.copyWith(
-                                                      color: kBlackColor,
-                                                      fontSize: 14,
-                                                      fontWeight:
-                                                          FontWeight.w200,
-                                                    ) ??
-                                                const TextStyle(
-                                                  fontSize: 14,
-                                                  color: kBlackColor,
-                                                  fontWeight: FontWeight.w200,
+                                            style: context
+                                                .appTextStyles
+                                                .labelMedium
+                                                .copyWith(
+                                                  color: context
+                                                      .appColors
+                                                      .onSurfaceTertiary,
                                                 ),
                                             child: Text(hintText!),
                                           )
@@ -271,7 +265,7 @@ class BorderlessTextField extends StatelessWidget {
                 // Error text
                 // if (!state.errorMessage.isBlank)
                 AnimatedSwitcher(
-                  duration: kThemeAnimationDuration,
+                  duration: kAnimationDuration,
                   child: state.errorMessage.isBlank
                       ? kEmptyWidget
                       : Padding(
@@ -291,7 +285,9 @@ class BorderlessTextField extends StatelessWidget {
                                     softWrap: true,
                                     overflow: TextOverflow.ellipsis,
                                     style: context.textTheme.bodySmall
-                                        ?.copyWith(color: kRedColor),
+                                        ?.copyWith(
+                                          color: context.appColors.error,
+                                        ),
                                   ),
                                 ),
                               ],

@@ -7,6 +7,7 @@ class PosReadinessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
     final TextTheme textTheme = context.textTheme;
     final bool canViewPosDevices = PermissionHelper.hasPermission(
       PermissionKey.viewPosDevices,
@@ -32,12 +33,16 @@ class PosReadinessCard extends StatelessWidget {
     return Skeletonizer(
       enabled: isLoading && state.posProfile == null,
       child: InfoCard(
+        titleBackgroundColor: appColors.infoCardHeader,
+        backgroundColor: appColors.surface,
         title: Skeleton.keep(
           child: Row(
             spacing: 16,
             children: <Widget>[
               Image.asset(
-                context.isRtl
+              context.isDarkMode?  context.isRtl
+                    ? AppStrings.shareekPayArImage
+                    : AppStrings.shareekPayEnImage:context.isRtl
                     ? AppStrings.shareekPayArDarkImage
                     : AppStrings.shareekPayEnDarkImage,
                 width: 46,
@@ -56,7 +61,7 @@ class PosReadinessCard extends StatelessWidget {
                           : LocaleKeys.device_not_ready_for_pos.tr(),
                       softWrap: true,
                       style: textTheme.bodySmall?.copyWith(
-                        color: isReady ? kGreenColor : kOrangeColor,
+                        color: isReady ? appColors.success : appColors.warning,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -109,14 +114,14 @@ class PosReadinessCard extends StatelessWidget {
                                 onPressed: () => openAppSettings(),
                               ),
                             );
-                
+
                         if (error != null && context.mounted) {
                           context.showErrorSnackBar(message: error);
                         }
                       },
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.refresh,
-                        color: kPrimaryColor,
+                        color: appColors.primary,
                         size: 20,
                       ),
                       tooltip: LocaleKeys.check_again.tr(),
@@ -261,9 +266,7 @@ class PosReadinessCard extends StatelessWidget {
                   ),
                   Text(
                     LocaleKeys.contact_us_for_enable_pos.tr(),
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: kGrayColor500,
-                    ),
+                    style: textTheme.bodyMedium?.copyWith(color: kGrayColor500),
                     textAlign: TextAlign.center,
                   ),
                   kGap10,
@@ -297,6 +300,7 @@ class PosReadinessCard extends StatelessWidget {
     required String title,
     VoidCallback? onTap,
   }) {
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
     final TextTheme textTheme = context.textTheme;
     final bool isClickable = onTap != null;
 
@@ -308,13 +312,13 @@ class PosReadinessCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: isClickable
-                ? kRedColor.withValues(alpha: 0.1)
-                : kGrayColor.withValues(alpha: 0.1),
+                ? appColors.errorContainer
+                : appColors.disabledBackground,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: isClickable
-                  ? kRedColor.withValues(alpha: 0.3)
-                  : kGrayColor.withValues(alpha: 0.3),
+                  ? appColors.error.withValues(alpha: 0.3)
+                  : appColors.outline.withValues(alpha: 0.3),
               width: 1,
             ),
           ),
@@ -324,19 +328,23 @@ class PosReadinessCard extends StatelessWidget {
               Icon(
                 icon,
                 size: 16,
-                color: isClickable ? kRedColor : kGrayColor500,
+                color: isClickable
+                    ? appColors.error
+                    : appColors.onSurfaceDisabled,
               ),
               Expanded(
                 child: Text(
                   title,
                   style: textTheme.bodyMedium?.copyWith(
-                    color: isClickable ? kRedColor : kGrayColor500,
+                    color: isClickable
+                        ? appColors.error
+                        : appColors.onSurfaceDisabled,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
               if (isClickable)
-                const Icon(Icons.arrow_forward_ios, size: 12, color: kRedColor),
+                Icon(Icons.arrow_forward_ios, size: 12, color: appColors.error),
             ],
           ),
         ),

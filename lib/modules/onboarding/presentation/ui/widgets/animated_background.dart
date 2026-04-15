@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/onboarding_view.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/gradient_background.dart';
 
-/// Simplified animated background that fades to/from white
+/// Simplified animated background that fades to/from a surface overlay color
 class AnimatedBackground extends StatefulWidget {
   final bool isExpanded;
   final VoidCallback? onExpandedComplete;
   final VoidCallback? onCollapsedComplete;
   final int shakeToken;
   final bool fadeToWhite;
+  final Color overlayColor;
 
   const AnimatedBackground({
     required this.isExpanded,
@@ -17,6 +18,7 @@ class AnimatedBackground extends StatefulWidget {
     this.onCollapsedComplete,
     this.shakeToken = 0,
     this.fadeToWhite = false,
+    this.overlayColor = Colors.white,
   });
 
   @override
@@ -27,7 +29,6 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
-
   @override
   void initState() {
     super.initState();
@@ -35,7 +36,7 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
       duration: kOnboardingTransitionDuration,
       vsync: this,
     );
-    
+
     // Start fully expanded when requested to avoid initial white flash
     // for screens that use the onboarding background as a static theme
     if (widget.isExpanded) {
@@ -70,17 +71,17 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        GradientBackground(shakeToken: widget.shakeToken),
-        AnimatedContainer(
-          duration: kOnboardingTransitionDuration,
-          curve: Curves.easeInOut,
-          color: widget.fadeToWhite ? Colors.white : Colors.white.withOpacity(0.0),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: <Widget>[
+      GradientBackground(shakeToken: widget.shakeToken),
+      AnimatedContainer(
+        duration: kOnboardingTransitionDuration,
+        curve: Curves.easeInOut,
+        color: widget.fadeToWhite
+            ? widget.overlayColor
+            : widget.overlayColor.withOpacity(0.0),
+      ),
+    ],
+  );
 }

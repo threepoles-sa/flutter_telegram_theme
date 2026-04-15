@@ -123,7 +123,7 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
     const EdgeInsets rowPadding = EdgeInsets.symmetric(vertical: 8.0);
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: MultiBlocProvider(
         providers: <BlocProvider>[
           BlocProvider<ReservationConfirmCubit>(
@@ -211,8 +211,8 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                           color: kGrayColor500,
                                         ),
                                       ),
-                                      RichText(
-                                        text: TextSpan(
+                                      Text.rich(
+                                        TextSpan(
                                           children: <InlineSpan>[
                                             // Status circle
                                             WidgetSpan(
@@ -653,8 +653,8 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                   flex: 1,
                                                   child: BorderlessTextField(
                                                     controller: cashController,
-                                                    labelWidget: RichText(
-                                                      text: TextSpan(
+                                                    labelWidget: Text.rich(
+                                                      TextSpan(
                                                         children: <InlineSpan>[
                                                           TextSpan(
                                                             text: LocaleKeys
@@ -722,8 +722,8 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                     focusNode: creditFocusNode,
                                                     controller:
                                                         creditController,
-                                                    labelWidget: RichText(
-                                                      text: TextSpan(
+                                                    labelWidget: Text.rich(
+                                                      TextSpan(
                                                         children: <InlineSpan>[
                                                           TextSpan(
                                                             text: LocaleKeys
@@ -781,8 +781,8 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                             )
                                           : BorderlessTextField(
                                               controller: creditController,
-                                              labelWidget: RichText(
-                                                text: TextSpan(
+                                              labelWidget: Text.rich(
+                                                TextSpan(
                                                   children: <InlineSpan>[
                                                     TextSpan(
                                                       text: LocaleKeys

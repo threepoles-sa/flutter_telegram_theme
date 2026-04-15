@@ -14,8 +14,9 @@ class LocalSalonDataSource {
       final Box<SalonSettings> salonSettingsBox =
           await Hive.openBox<SalonSettings>(AppStrings.salonSettingsBoxName);
 
-      final SalonSettings? cachedSalonSettings =
-          salonSettingsBox.get(AppStrings.currentSalonSettingsKey);
+      final SalonSettings? cachedSalonSettings = salonSettingsBox.get(
+        AppStrings.currentSalonSettingsKey,
+      );
 
       if (cachedSalonSettings != null) {
         return Right<ApiException, SalonSettings>(cachedSalonSettings);
@@ -29,10 +30,7 @@ class LocalSalonDataSource {
       }
     } catch (error) {
       return Left<ApiException, SalonSettings>(
-        UnknownException(
-          message: error.toString(),
-          url: Endpoints.settings,
-        ),
+        UnknownException(message: error.toString(), url: Endpoints.settings),
       );
     }
   }
@@ -53,7 +51,6 @@ class LocalSalonDataSource {
     }
   }
 
-
   Future<bool> clearCachedSalonSettings() async {
     try {
       final Box<SalonSettings> salonSettingsBox =
@@ -66,11 +63,11 @@ class LocalSalonDataSource {
     }
   }
 
-  Future<Either<ApiException, List<WeekDay>>>
-      getCachedWorkingHours() async {
+  Future<Either<ApiException, List<WeekDay>>> getCachedWorkingHours() async {
     try {
-      final Box<WeekDay> workingHoursBox =
-          await Hive.openBox<WeekDay>(AppStrings.workingHoursBoxName);
+      final Box<WeekDay> workingHoursBox = await Hive.openBox<WeekDay>(
+        AppStrings.workingHoursBoxName,
+      );
 
       final List<WeekDay> cachedWorkingHours = workingHoursBox.values
           .whereType<WeekDay>()
@@ -79,18 +76,16 @@ class LocalSalonDataSource {
       return Right<ApiException, List<WeekDay>>(cachedWorkingHours);
     } catch (error) {
       return Left<ApiException, List<WeekDay>>(
-        UnknownException(
-          message: error.toString(),
-          url: 'local_cache',
-        ),
+        UnknownException(message: error.toString(), url: 'local_cache'),
       );
     }
   }
 
   Future<bool> cacheWorkingHours(List<WeekDay> workingHours) async {
     try {
-      final Box<WeekDay> workingHoursBox =
-          await Hive.openBox<WeekDay>(AppStrings.workingHoursBoxName);
+      final Box<WeekDay> workingHoursBox = await Hive.openBox<WeekDay>(
+        AppStrings.workingHoursBoxName,
+      );
       await workingHoursBox.clear();
       await workingHoursBox.addAll(workingHours);
       return true;

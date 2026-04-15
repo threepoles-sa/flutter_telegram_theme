@@ -12,6 +12,7 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -331,6 +332,17 @@ const BoxDecoration kContainerDecoration = BoxDecoration(
   color: kWhiteColor,
 );
 
+/// Theme-aware version of [kContainerDecoration].
+/// Use this instead of [kContainerDecoration] to support dark mode.
+BoxDecoration containerDecoration(BuildContext context) => BoxDecoration(
+  borderRadius: kDefaultRadius,
+  border: Border.fromBorderSide(
+    BorderSide(color: context.appColors.outline, width: 1),
+  ),
+  boxShadow: <BoxShadow>[const BoxShadow(color: kTransparent)],
+  color: context.appColors.surface,
+);
+
 const BoxDecoration kContainerBrightDecoration = BoxDecoration(
   borderRadius: kDefaultRadius,
   color: kPrimaryColorBrighter,
@@ -432,6 +444,20 @@ const BoxDecoration kLinearGradientDecoration = BoxDecoration(
     end: Alignment.bottomCenter,
     stops: <double>[0.1, 1], // Adjust the stop values as needed
     colors: <Color>[kPrimaryColor100, kWhiteColor100],
+  ),
+);
+
+/// Theme-aware version of [kLinearGradientDecoration].
+/// Use this instead of [kLinearGradientDecoration] to support dark mode.
+BoxDecoration linearGradientDecoration(BuildContext context) => BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: const <double>[0.1, 1],
+    colors: <Color>[
+      context.appColors.pageGradientStart,
+      context.appColors.pageGradientEnd,
+    ],
   ),
 );
 

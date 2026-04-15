@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
@@ -26,7 +27,7 @@ class SubscriptionCheckoutView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: kLinearGradientDecoration,
+    decoration: linearGradientDecoration(context),
     child: Scaffold(
       appBar: AppBar(
         title: Text(LocaleKeys.checkout.tr()),
@@ -73,7 +74,9 @@ class _CheckoutBody extends StatelessWidget {
               return Center(
                 child: Text(
                   state.plansError ?? LocaleKeys.error_happened.tr(),
-                  style: const TextStyle(color: Colors.red),
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: context.appColors.error,
+                  ),
                 ),
               );
             }
@@ -94,9 +97,7 @@ class _CheckoutBody extends StatelessWidget {
                     children: <Widget>[
                       Expanded(
                         flex: 3,
-                        child: CheckoutFormSection(
-                          plan: state.selectedPlan!,
-                        ),
+                        child: CheckoutFormSection(plan: state.selectedPlan!),
                       ),
                       const SizedBox(width: 32),
                       Expanded(
@@ -111,9 +112,7 @@ class _CheckoutBody extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      CheckoutFormSection(
-                        plan: state.selectedPlan!,
-                      ),
+                      CheckoutFormSection(plan: state.selectedPlan!),
                       const SizedBox(height: 32),
                       CheckoutOrderSummaryCard(plan: state.selectedPlan!),
                     ],

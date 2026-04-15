@@ -1,7 +1,10 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_text_styles.dart';
 
 /// A reusable pattern grid that renders children in a repeating pattern:
 /// two half-width tiles row, then one full-width tile row, repeating.
@@ -23,7 +26,9 @@ class PatternGrid extends StatelessWidget {
     // Collect indexes of tiles
     final List<int> tileIndexes = <int>[];
     for (int i = 0; i < children.length; i++) {
-      if (children[i] is PatternGridTile) tileIndexes.add(i);
+      if (children[i] is PatternGridTile) {
+        tileIndexes.add(i);
+      }
     }
 
     for (int i = 0; i < children.length; i++) {
@@ -126,9 +131,22 @@ class PatternGridTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppColors colors = Theme.of(context).extension<AppColors>()!;
+    final AppTextStyles textStyles = Theme.of(
+      context,
+    ).extension<AppTextStyles>()!;
     final TextTheme textTheme = Theme.of(context).textTheme;
+
     final Color effectiveIconColor =
-        iconColor ?? (danger ? kRedColor : kTealColor);
+        iconColor ?? (danger ? colors.error : colors.tertiary);
+    final Color borderColor = colors.outlineVariant;
+    final Widget resolvedIconWidget = iconWidget == null
+        ? Icon(icon, color: effectiveIconColor, size: 18)
+        : _resolveIconWidget(
+            iconWidget: iconWidget!,
+            effectiveIconColor: effectiveIconColor,
+          );
+
     return GestureDetector(
       onTap: onTap,
       child: Stack(
@@ -138,38 +156,38 @@ class PatternGridTile extends StatelessWidget {
             // height: 90,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: backgroundColor ?? Colors.white,
+              color: backgroundColor ?? colors.surface,
               border:
                   border ??
                   Border(
                     top: borderSides != null
                         ? (borderSides!.contains(PatternGridTileBorderSide.top)
-                              ? const BorderSide(color: kLightGrayF2)
+                              ? BorderSide(color: borderColor)
                               : BorderSide.none)
                         : (showTopBorder ||
                                   position == PatternGridTilePosition.first ||
                                   position == PatternGridTilePosition.single
-                              ? const BorderSide(color: kLightGrayF2)
+                              ? BorderSide(color: borderColor)
                               : BorderSide.none),
                     left: borderSides != null
                         ? (borderSides!.contains(PatternGridTileBorderSide.left)
-                              ? const BorderSide(color: kLightGrayF2)
+                              ? BorderSide(color: borderColor)
                               : BorderSide.none)
-                        : const BorderSide(color: kLightGrayF2),
+                        : BorderSide(color: borderColor),
                     right: borderSides != null
                         ? (borderSides!.contains(
                                 PatternGridTileBorderSide.right,
                               )
-                              ? const BorderSide(color: kLightGrayF2)
+                              ? BorderSide(color: borderColor)
                               : BorderSide.none)
-                        : const BorderSide(color: kLightGrayF2),
+                        : BorderSide(color: borderColor),
                     bottom: borderSides != null
                         ? (borderSides!.contains(
                                 PatternGridTileBorderSide.bottom,
                               )
-                              ? const BorderSide(color: kLightGrayF2)
+                              ? BorderSide(color: borderColor)
                               : BorderSide.none)
-                        : const BorderSide(color: kLightGrayF2),
+                        : BorderSide(color: borderColor),
                   ),
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(
@@ -194,12 +212,10 @@ class PatternGridTile extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: iconBackgroundColor ?? kLightGrayF2,
+                    color: iconBackgroundColor ?? colors.surfaceContainer,
                     shape: BoxShape.circle,
                   ),
-                  child:
-                      iconWidget ??
-                      Icon(icon, color: effectiveIconColor, size: 18),
+                  child: resolvedIconWidget,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -211,15 +227,18 @@ class PatternGridTile extends StatelessWidget {
                         wrapWords: false,
                         style:
                             textStyle ??
-                            TextStyle(
+                            textStyles.subTitle.copyWith(
                               fontSize: 16,
                               fontWeight: FontWeight.normal,
-                              color: danger ? kRedColor : null,
+                              color: danger ? colors.error : colors.onSurface,
                             ),
                       ),
                 ),
                 if (showIndicator)
-                  LoadingAnimationWidget.beat(color: kYellow, size: 24),
+                  LoadingAnimationWidget.beat(
+                    color: colors.timelineStatusBackground,
+                    size: 24,
+                  ),
                 kGap15,
                 if (trailing != null)
                   trailing!
@@ -229,7 +248,7 @@ class PatternGridTile extends StatelessWidget {
                     size: 16,
                     color:
                         trailingIconColor ??
-                        (danger ? kRedColor : kDarkWhiteColor400),
+                        (danger ? colors.error : colors.onSurfaceTertiary),
                   ),
               ],
             ),
@@ -241,20 +260,24 @@ class PatternGridTile extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 decoration: BoxDecoration(
-                  color: danger ? kRedColor : kYellow,
+                  color: danger
+                      ? colors.error
+                      : colors.timelineStatusBackground,
                   borderRadius: BorderRadius.circular(8),
-                  boxShadow: const <BoxShadow>[
+                  boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: kBlackColor700,
+                      color: colors.shadow,
                       blurRadius: 4,
-                      offset: Offset(0, 1),
+                      offset: const Offset(0, 1),
                     ),
                   ],
                 ),
                 child: Text(
                   indicatorLabel ?? '!',
                   style: textTheme.labelSmall?.copyWith(
-                    color: danger ? kWhiteColor : kBlackColor,
+                    color: danger
+                        ? colors.surface
+                        : Theme.of(context).colorScheme.onPrimary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -262,6 +285,35 @@ class PatternGridTile extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+
+  Widget _resolveIconWidget({
+    required Widget iconWidget,
+    required Color effectiveIconColor,
+  }) {
+    if (iconWidget is Center && iconWidget.child != null) {
+      return Center(
+        key: iconWidget.key,
+        widthFactor: iconWidget.widthFactor,
+        heightFactor: iconWidget.heightFactor,
+        child: _resolveIconWidget(
+          iconWidget: iconWidget.child!,
+          effectiveIconColor: effectiveIconColor,
+        ),
+      );
+    }
+
+    if (iconWidget is SvgPicture && iconWidget.colorFilter == null) {
+      return ColorFiltered(
+        colorFilter: ColorFilter.mode(effectiveIconColor, BlendMode.srcIn),
+        child: iconWidget,
+      );
+    }
+
+    return IconTheme(
+      data: IconThemeData(color: effectiveIconColor, size: 18),
+      child: iconWidget,
     );
   }
 }

@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/core/utils/google_place_url_utils.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
@@ -71,6 +71,7 @@ class _AppearanceGooglePlaceSectionState
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
 
     return BlocBuilder<AppearanceCubit, AppearanceState>(
       buildWhen: (AppearanceState previous, AppearanceState current) =>
@@ -127,7 +128,7 @@ class _AppearanceGooglePlaceSectionState
                           !isLoading && _controller.text.trim().isNotEmpty,
                       text: LocaleKeys.validate.tr(),
                       height: 40,
-                      bgColor: kDarkGreenColor,
+                      bgColor: appColors.primaryVariant,
                     ),
                   ),
                 ],
@@ -138,9 +139,9 @@ class _AppearanceGooglePlaceSectionState
               if (isValid)
                 Row(
                   children: <Widget>[
-                    const Icon(
+                    Icon(
                       Icons.check_circle,
-                      color: Colors.green,
+                      color: appColors.statusSuccess,
                       size: 16,
                     ),
                     const SizedBox(width: 8),
@@ -157,7 +158,7 @@ class _AppearanceGooglePlaceSectionState
                           },
                         ),
                         style: textTheme.bodySmall?.copyWith(
-                          color: Colors.green,
+                          color: appColors.statusSuccess,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -169,7 +170,7 @@ class _AppearanceGooglePlaceSectionState
                         child: Text(
                           LocaleKeys.clear.tr(),
                           style: textTheme.labelSmall?.copyWith(
-                            color: Colors.red,
+                            color: appColors.error,
                             decoration: TextDecoration.underline,
                           ),
                         ),
@@ -179,12 +180,14 @@ class _AppearanceGooglePlaceSectionState
               else if (isError && state.placeError != null)
                 Row(
                   children: <Widget>[
-                    const Icon(Icons.error, color: Colors.red, size: 16),
+                    Icon(Icons.error, color: appColors.error, size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         state.placeError!,
-                        style: textTheme.bodySmall?.copyWith(color: Colors.red),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: appColors.error,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),

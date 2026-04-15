@@ -38,9 +38,7 @@ class CompactSetupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colors = theme.colorScheme;
-    final TextTheme textTheme = theme.textTheme;
+
 
     final String title = (titleKey ?? LocaleKeys.complete_your_data).tr();
     final double effectiveProgress =
@@ -57,9 +55,12 @@ class CompactSetupCard extends StatelessWidget {
         margin: margin,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: colors.surfaceVariant,
+          color: context.appColors.surfaceContainer,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: colors.outline.withOpacity(0.5), width: 1),
+          border: Border.all(
+            color: context.appColors.outline.withValues(alpha: 0.5),
+            width: 1,
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -72,10 +73,10 @@ class CompactSetupCard extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: textTheme.titleMedium?.copyWith(
+                    style: context.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w400,
                       fontSize: 19,
-                      color: colors.onSurface,
+                      color: context.appColors.onSurface,
                     ),
                   ),
                 ),
@@ -89,11 +90,13 @@ class CompactSetupCard extends StatelessWidget {
                   icon: Icon(
                     Icons.edit_outlined,
                     size: 18,
-                    color: colors.primary,
+                    color: context.appColors.primary,
                   ),
                   label: Text(
                     LocaleKeys.complete.tr(),
-                    style: textTheme.bodyLarge?.copyWith(color: colors.primary),
+                    style: context.textTheme.bodyLarge?.copyWith(
+                      color: context.appColors.primary,
+                    ),
                   ),
                 ),
               ],
@@ -105,10 +108,10 @@ class CompactSetupCard extends StatelessWidget {
                 LocaleKeys.complete_your_data_to_improve_your_experience.tr(),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.bodySmall?.copyWith(
+                style: context.textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w400,
                   fontSize: 12,
-                  color: colors.onSurface.withOpacity(0.7),
+                  color: context.appColors.onSurfaceSecondary,
                 ),
               ),
             ),
@@ -153,8 +156,6 @@ class SetupSegmentsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isRtl = context.isRtl;
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colors = theme.colorScheme;
     final BorderRadius baseRadius = BorderRadius.circular(12);
 
     final List<_SegmentMeta> metas =
@@ -199,13 +200,13 @@ class SetupSegmentsRow extends StatelessWidget {
                         curve: Curves.easeInOut,
                         decoration: BoxDecoration(
                           color: metas[i].done
-                              ? colors.primary
-                              : colors.outline.withValues(alpha: 0.3),
+                              ? context.appColors.primary
+                              : context.appColors.outline.withValues(alpha: 0.3),
                           borderRadius: baseRadius,
                           border: Border.all(
                             color: metas[i].done
-                                ? colors.primary
-                                : colors.outline,
+                                ? context.appColors.primary
+                                : context.appColors.outline,
                           ),
                         ),
                       ),
@@ -225,11 +226,11 @@ class SetupSegmentsRow extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    style: context.textTheme.labelSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: m.done
-                          ? colors.secondary
-                          : colors.error.withOpacity(0.9),
+                          ? context.appColors.secondary
+                          : context.appColors.error.withValues(alpha: 0.9),
                     ),
                   ),
                 ),

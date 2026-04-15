@@ -72,16 +72,54 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget>
           previous.foundedServicesPackages != current.foundedServicesPackages ||
           previous.servicesPageIndex != current.servicesPageIndex,
       builder: (BuildContext context, NewReservationState state) {
+        final AppColors appColors = Theme.of(context).extension<AppColors>()!;
         final bool isLoading = state.requestStatus.isLoading;
         final List<Service> selectedService = state.selectedServices.toList();
         final List<ServicesPackage> selectedServicesPackages = state
             .selectedServicesPackages
             .toList();
-        final List<Service> foundedServices = List<Service>.from(
-          state.foundedServices,
+        final List<Service> availableServices = List<Service>.from(
+          state.availableServices ?? const <Service>[],
         );
+        for (final Service service in selectedService) {
+          if (!availableServices.any((Service item) => item.id == service.id)) {
+            availableServices.add(service);
+          }
+        }
+        for (final Service service
+            in state.reservation?.services ?? <Service>[]) {
+          if (!availableServices.any((Service item) => item.id == service.id)) {
+            availableServices.add(service);
+          }
+        }
+
+        final List<ServicesPackage> availableServicesPackages =
+            List<ServicesPackage>.from(
+              state.availableServicesPackages ?? const <ServicesPackage>[],
+            );
+        for (final ServicesPackage servicePackage in selectedServicesPackages) {
+          if (!availableServicesPackages.any(
+            (ServicesPackage item) => item.id == servicePackage.id,
+          )) {
+            availableServicesPackages.add(servicePackage);
+          }
+        }
+        for (final ServicesPackage servicePackage
+            in state.reservation?.servicesPackage ?? <ServicesPackage>[]) {
+          if (!availableServicesPackages.any(
+            (ServicesPackage item) => item.id == servicePackage.id,
+          )) {
+            availableServicesPackages.add(servicePackage);
+          }
+        }
+
+        final List<Service> foundedServices = state.searchQuery.isEmpty
+            ? availableServices
+            : availableServices.search(state.searchQuery);
         final List<ServicesPackage> foundedServicesPackages =
-            List<ServicesPackage>.from(state.foundedServicesPackages);
+            state.searchQuery.isEmpty
+            ? availableServicesPackages
+            : availableServicesPackages.search(state.searchQuery);
         final int servicesPageIndex = state.servicesPageIndex;
 
         // Keep TabController in sync with current cubit page index
@@ -123,7 +161,7 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget>
                 labelWidget: Text(
                   LocaleKeys.search_by_service_or_package_name.tr(),
                   style: textTheme.bodyLarge?.copyWith(
-                    color: kDarkWhiteColor400,
+                    color: appColors.onSurfaceTertiary,
                     fontSize: 17,
                   ),
                 ),
@@ -138,9 +176,9 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget>
                           );
                           searchController.clear();
                         },
-                        icon: const Icon(Icons.close, color: kBlackColor),
+                        icon: Icon(Icons.close, color: appColors.onSurface),
                       )
-                    : const Icon(Icons.search, color: kBlackColor),
+                    : Icon(Icons.search, color: appColors.onSurface),
               ),
             ),
 

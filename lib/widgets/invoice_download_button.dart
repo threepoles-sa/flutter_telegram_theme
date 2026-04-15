@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -135,16 +134,16 @@ class _InvoiceDownloadButtonState extends State<InvoiceDownloadButton> {
 
   @override
   Widget build(BuildContext context) => ElevatedButton(
-    onPressed: _isLoading ? null : _handleDownload,
+    onPressed: _isLoading ? () {} : _handleDownload,
     child: Row(
       spacing: 8,
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        const Icon(
-          key: Key('download_invoice_icon'),
+        Icon(
+          key: const Key('download_invoice_icon'),
           Icons.receipt_long_outlined,
           size: 24,
-          color: kWhiteColor,
+          color: context.appColors.onSelectedCard,
         ),
 
         SuperAnimatedListSwitcher(
@@ -173,10 +172,10 @@ class _InvoiceDownloadButtonState extends State<InvoiceDownloadButton> {
             Padding(
               padding: const EdgeInsets.all(4),
               child: LoadingAnimationWidget.discreteCircle(
-                size: 20,
-                color: kWhiteColor,
-                secondRingColor: kBlueColor,
-                thirdRingColor: kOrangeColor,
+                size: 17,
+                color: context.appColors.onSelectedCard,
+                secondRingColor: context.appColors.info,
+                thirdRingColor: context.appColors.warning,
               ),
             ),
           ],

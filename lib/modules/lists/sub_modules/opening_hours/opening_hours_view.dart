@@ -4,7 +4,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
 import 'package:expansion_tile_group/expansion_tile_group.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -14,10 +13,8 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/google_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -26,8 +23,8 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/models/place_result.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
-import 'package:salon_template/modules/lists/sub_modules/opening_hours/helper/working_hours_extractor.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/widgets/specialist_working_hours_card.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/field_container.dart';
@@ -117,7 +114,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
     final StackRouter appRouter = context.appRouter;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<OpeningHoursCubit>(
@@ -292,18 +289,18 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
                                   value.fold(
                                     (String message) {
-                                      final OpeningHoursCubit _cubit = context
+                                      final OpeningHoursCubit cubit0 = context
                                           .read<OpeningHoursCubit>();
 
                                       if (message == AppStrings.noChanges) {
                                         toastification.dismissAll();
-                                        final BuildContext _snackCtx =
+                                        final BuildContext snackCtx =
                                             Navigator.of(
                                               context,
                                             ).overlay?.context ??
                                             context;
                                         CustomSnackBar.warning(
-                                          _snackCtx,
+                                          snackCtx,
                                           message: LocaleKeys
                                               .there_are_no_changes_to_save
                                               .tr(),
@@ -313,11 +310,11 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                         // suppress the error snackbar to avoid
                                         // duplicate/conflicting UI (dialog already
                                         // explains the issue and prompts the user).
-                                        if (_cubit
+                                        if (cubit0
                                                     .state
                                                     .pendingForceUpdateData ==
                                                 null &&
-                                            _cubit
+                                            cubit0
                                                     .state
                                                     .pendingSalonForceUpdateData ==
                                                 null) {
@@ -379,13 +376,13 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: kYellow.withOpacity(0.1),
+                color: context.appColors.warningContainer,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.access_time_rounded,
                 size: 48,
-                color: kYellow,
+                color: context.appColors.warning,
               ),
             ),
           ),
@@ -406,13 +403,14 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
               children: <Widget>[
                 // Cancel Button
                 Expanded(
-                  child: ElevatedButton(
+                  child: IndicatorButton(
+                    isLoading: false,
                     onPressed: () {
                       context.read<OpeningHoursCubit>().cancelForceUpdate();
                       Navigator.of(sheetContext).pop();
                     },
-                    style: kElevatedOutlinedButtonTheme,
-                    child: Text(LocaleKeys.cancel.tr()),
+                    outlined: true,
+                    text: (LocaleKeys.cancel.tr()),
                   ),
                 ),
 
@@ -483,13 +481,13 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: kYellow.withOpacity(0.1),
+                    color: context.appColors.warningContainer,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.access_time_rounded,
                     size: 48,
-                    color: kYellow,
+                    color: context.appColors.warning,
                   ),
                 ),
               ),
@@ -512,15 +510,16 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                   children: <Widget>[
                     // Cancel Button
                     Expanded(
-                      child: ElevatedButton(
+                      child: IndicatorButton(
+                        isLoading: false,
                         onPressed: () {
                           context
                               .read<OpeningHoursCubit>()
                               .cancelSalonForceUpdate();
                           Navigator.of(sheetContext).pop();
                         },
-                        style: kElevatedOutlinedButtonTheme,
-                        child: Text(LocaleKeys.cancel.tr()),
+                        outlined: true,
+                        text: LocaleKeys.cancel.tr(),
                       ),
                     ),
 
@@ -562,7 +561,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
             ],
           ),
         ),
-      ).then((dynamic value) {
+      ).then((value) {
         if (context.mounted) {
           context.read<OpeningHoursCubit>().cancelSalonForceUpdate();
         }
@@ -589,13 +588,13 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 // Location picker skeleton
-                if (isUserAdmin && !kIsWeb)
+                if (isUserAdmin)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: Container(
                       height: 80,
-                      decoration: const BoxDecoration(
-                        color: kWhiteColor,
+                      decoration: BoxDecoration(
+                        color: context.appColors.surface,
                         borderRadius: kDefaultRadius,
                       ),
                       child: const Center(child: Bone.text(words: 4)),
@@ -618,7 +617,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             // Location picker
-            if (isUserAdmin && !kIsWeb)
+            if (isUserAdmin)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: GestureDetector(
@@ -627,31 +626,37 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                       return;
                     }
 
-                    // PlaceGeometry placeGeometry =
-                    //     state.placeGeometry ??
-                    //     PlaceGeometry(
-                    //       geohash: '',
-                    //       latitude: 24.774265,
-                    //       longitude: 46.738586,
-                    //     );
+                    final PlaceGeometry placeGeometry =
+                        state.placeGeometry ??
+                        PlaceGeometry(
+                          geohash: '',
+                          latitude: 24.774265,
+                          longitude: 46.738586,
+                        );
 
-                    // await appRouter.push(
-                    //   PlacePickerRoute(
-                    //     initialPosition: placeGeometry.getLatLng,
-                    //     isPickOpeningHours: true,
-                    //     onPlacePicked: (Map<String, dynamic> result) =>
-                    //         context.read<OpeningHoursCubit>().updateWorkHors(
-                    //           address: result['placemark'] as Placemark,
-                    //           placeGeometry:
-                    //               result['placeGeometry'] as PlaceGeometry,
-                    //           weekDays: result['opening_hours'] ?? <WeekDay>[],
-                    //         ),
-                    //   ),
-                    // );
+                    final PlaceResult? result = await context.appRouter
+                        .push<PlaceResult>(
+                          PlacePickerRoute(
+                            initialPosition: placeGeometry.getLatLng,
+                            isPickOpeningHours: true,
+                          ),
+                        );
 
-                    WorkingHoursExtractor.showGoogleTimePicker(
-                      context: context,
-                      cubit: context.read<OpeningHoursCubit>(),
+                    if (result == null || !context.mounted) {
+                      return;
+                    }
+
+                    final Placemark placemark = await result.resolvePlacemark();
+                    if (!context.mounted) {
+                      return;
+                    }
+
+                    context.read<OpeningHoursCubit>().updateWorkHors(
+                      address: placemark,
+                      placeGeometry: result.toPlaceGeometry(
+                        placemark: placemark,
+                      ),
+                      weekDays: result.toWeekDays(),
                     );
                   },
                   child: SizedBox(
@@ -669,7 +674,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                           Container(
                             height: 80,
                             decoration: BoxDecoration(
-                              color: kBlackColor.withOpacity2,
+                              color: Colors.black.withOpacity(0.2),
                             ),
                             child: Align(
                               alignment: Alignment.center,
@@ -686,7 +691,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                   horizontal: 16,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: kWhiteColor,
+                                  color: context.appColors.surface,
                                   borderRadius: BorderRadius.circular(300),
                                 ),
                                 child: state.address == null
@@ -702,7 +707,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                             textAlign: TextAlign.center,
                                             style: textTheme.bodyLarge
                                                 ?.copyWith(
-                                                  color: kDarkWhiteColor500,
+                                                  color: context
+                                                      .appColors
+                                                      .onSurfaceSecondary,
                                                 ),
                                           ),
                                         ],
@@ -733,7 +740,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                               overflow: TextOverflow.ellipsis,
                                               style: textTheme.bodySmall
                                                   ?.copyWith(
-                                                    color: kDarkWhiteColor500,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurfaceSecondary,
                                                   ),
                                             ),
                                           ),
@@ -777,8 +786,12 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                 return ExpansionTileOutlined(
                   key: expansionKeys[weekDayIndex],
                   initiallyExpanded: _expandedSalonDayIndex == weekDayIndex,
-                  expendedBorderColor: hasError ? kRedColor : kPrimaryColor,
-                  collapsedBorderColor: hasError ? kRedColor : kWhiteColor200,
+                  expendedBorderColor: hasError
+                      ? context.appColors.error
+                      : context.appColors.primary,
+                  collapsedBorderColor: hasError
+                      ? context.appColors.error
+                      : context.appColors.outline,
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
                   expandedAlignment: context.isRtl
                       ? Alignment.centerRight
@@ -863,8 +876,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                                       TextOverflow.ellipsis,
                                                   style: textTheme.bodyLarge
                                                       ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor400,
+                                                        color: context
+                                                            .appColors
+                                                            .onSurfaceVariant,
                                                       ),
                                                 );
                                               }()
@@ -872,7 +886,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                                 LocaleKeys.closed.tr(),
                                                 style: textTheme.bodyLarge
                                                     ?.copyWith(
-                                                      color: kRedColor,
+                                                      color: context
+                                                          .appColors
+                                                          .error,
                                                     ),
                                               ),
                                       ],
@@ -1149,9 +1165,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                                 periodIndex: periodIndex,
                                               );
                                         },
-                                        child: const FaIcon(
+                                        child: FaIcon(
                                           FontAwesomeIcons.trashCan,
-                                          color: kRedColor,
+                                          color: context.appColors.error,
                                           size: 20,
                                         ),
                                       ),
@@ -1192,11 +1208,11 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                 .addPeriod(weekDayIndex);
 
                             if (errorMessage != null) {
-                              final BuildContext _snackCtx =
+                              final BuildContext snackCtx =
                                   Navigator.of(context).overlay?.context ??
                                   context;
                               CustomSnackBar.warning(
-                                _snackCtx,
+                                snackCtx,
                                 message: errorMessage,
                                 clearOldSnack: true,
                               );
@@ -1204,10 +1220,10 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                           },
                           child: Padding(
                             padding: const EdgeInsets.only(bottom: 8),
-                            child: RichText(
-                              text: TextSpan(
+                            child: Text.rich(
+                              TextSpan(
                                 style: textTheme.titleMedium?.copyWith(
-                                  color: kPrimaryColor,
+                                  color: context.appColors.primary,
                                   fontWeight: FontWeight.w400,
                                 ),
                                 children: <InlineSpan>[
@@ -1258,16 +1274,16 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                const Icon(
+                Icon(
                   Icons.people_outline,
                   size: 64,
-                  color: kDarkWhiteColor400,
+                  color: context.appColors.onSurfaceVariant,
                 ),
                 const SizedBox(height: 16),
                 Text(
                   LocaleKeys.there_is_no_data.tr(),
                   style: context.textTheme.titleMedium?.copyWith(
-                    color: kDarkWhiteColor500,
+                    color: context.appColors.onSurfaceSecondary,
                   ),
                 ),
               ],
@@ -1365,9 +1381,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
     margin: const EdgeInsets.only(bottom: 12),
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: kWhiteColor,
+      color: context.appColors.surface,
       borderRadius: kDefaultRadius,
-      border: Border.all(color: kWhiteColor200),
+      border: Border.all(color: context.appColors.outline),
     ),
     child: const Row(
       children: <Widget>[
@@ -1396,9 +1412,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
     margin: const EdgeInsets.only(bottom: 12),
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: kWhiteColor,
+      color: context.appColors.surface,
       borderRadius: kDefaultRadius,
-      border: Border.all(color: kWhiteColor200),
+      border: Border.all(color: context.appColors.outline),
     ),
     child: const Row(
       children: <Widget>[

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 
 @immutable
@@ -45,7 +44,7 @@ class CustomAnimatedBottomBar extends StatelessWidget {
 
     return Material(
       elevation: showElevation ? 10 : 0,
-      shadowColor: kPrimaryColor,
+      shadowColor: context.appColors.primary.withValues(alpha: context.isDarkMode ? 0.4 : 0.2),
       color: Colors.transparent,
       child: Container(
         decoration: decoration,
@@ -112,20 +111,14 @@ class ItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData appTheme = context.appTheme;
-    final TextStyle titleStyle =
-        appTheme.textTheme.bodyMedium?.copyWith(
-          color: isSelected
-              ? kBlackColor
-              : item.inactiveColor ?? item.activeColor,
-        ) ??
-        TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w400,
-          color: isSelected
-              ? kBlackColor
-              : item.inactiveColor ?? item.activeColor,
-        );
+    final appColors = context.appColors;
+    final appTextStyles = context.appTextStyles;
+
+    final TextStyle titleStyle = appTextStyles.labelMedium.copyWith(
+      color: isSelected
+          ? appColors.onSurface
+          : item.inactiveColor ?? item.activeColor,
+    );
 
     return isActionButton
         ? Semantics(
@@ -138,7 +131,10 @@ class ItemWidget extends StatelessWidget {
               children: <Widget>[
                 // Icon
                 IconTheme(
-                  data: IconThemeData(size: iconSize + 8, color: kBlackColor),
+                  data: IconThemeData(
+                    size: iconSize + 8,
+                    color: context.appColors.onPrimary,
+                  ),
                   child: item.icon,
                 ),
 

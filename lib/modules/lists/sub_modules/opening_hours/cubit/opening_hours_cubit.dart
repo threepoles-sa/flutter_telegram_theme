@@ -5,15 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/google_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart'
     as LocalDateTimeUtils;
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -21,11 +18,11 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/utilities/date_time_utils.dart';
-import 'package:timezone/timezone.dart' as tz;
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 part 'opening_hours_state.dart';
 
@@ -2830,7 +2827,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         });
 
         // Now continue with regular submit to process specialist-side operations
-        return await submitForm();
+        return submitForm();
       },
     );
   }
@@ -2873,7 +2870,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           ),
         );
 
-        return await submitForm();
+        return submitForm();
       },
     );
   }

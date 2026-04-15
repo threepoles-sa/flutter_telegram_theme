@@ -338,10 +338,10 @@ class NearpayHelperImpl implements NearpayHelper {
         context,
         header: Padding(
           padding: const EdgeInsets.only(top: 12.0, bottom: 30),
-          child: RichText(
+          child: Text.rich(
             textAlign: TextAlign.center,
             softWrap: true,
-            text: TextSpan(
+            TextSpan(
               style: textTheme.bodyLarge,
               children: <InlineSpan>[
                 TextSpan(text: LocaleKeys.otp_code_sent.tr()),

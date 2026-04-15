@@ -212,7 +212,7 @@ class _InvoiceDataState extends State<InvoiceData>
 
     final TextTheme textTheme = context.textTheme;
     final TextStyle? fieldLabelTextStyle = textTheme.bodyLarge?.copyWith(
-      color: kBlackColor900,
+      color: context.appColors.onSurfaceSecondary,
     );
     final bool isRtl = context.isRtl;
 
@@ -276,8 +276,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                         }
                                       }
                                     },
-                                    labelWidget: RichText(
-                                      text: TextSpan(
+                                    labelWidget: Text.rich(
+                                      TextSpan(
                                         text: LocaleKeys.purchase_date.tr(),
                                         style: fieldLabelTextStyle,
                                         children: const <InlineSpan>[
@@ -285,9 +285,10 @@ class _InvoiceDataState extends State<InvoiceData>
                                         ],
                                       ),
                                     ),
-                                    suffixWidget: const Icon(
+                                    suffixWidget: Icon(
                                       Icons.calendar_today_rounded,
-                                      color: kBlackColor,
+                                      color:
+                                          context.appColors.onSurfaceSecondary,
                                     ),
                                     validator: (String? value) => value.isBlank
                                         ? LocaleKeys.add_purchase_date.tr()
@@ -321,8 +322,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                         }
                                       }
                                     },
-                                    labelWidget: RichText(
-                                      text: TextSpan(
+                                    labelWidget: Text.rich(
+                                      TextSpan(
                                         text: LocaleKeys.purchase_time.tr(),
                                         style: fieldLabelTextStyle,
                                         children: const <InlineSpan>[
@@ -330,9 +331,10 @@ class _InvoiceDataState extends State<InvoiceData>
                                         ],
                                       ),
                                     ),
-                                    suffixWidget: const Icon(
+                                    suffixWidget: Icon(
                                       Icons.access_time_outlined,
-                                      color: kBlackColor,
+                                      color:
+                                          context.appColors.onSurfaceSecondary,
                                     ),
                                     validator: (String? value) => value.isBlank
                                         ? LocaleKeys.add_purchase_time.tr()
@@ -362,8 +364,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                   controller: invoiceNumberController,
                                   focusNode: widget.invoiceNumberFocusNode,
                                   enabled: !state.requestStatus.isLoading,
-                                  labelWidget: RichText(
-                                    text: TextSpan(
+                                  labelWidget: Text.rich(
+                                    TextSpan(
                                       text: LocaleKeys
                                           .invoice_number_from_the_supplier
                                           .tr(),
@@ -383,9 +385,11 @@ class _InvoiceDataState extends State<InvoiceData>
                                           onPressed: () => context
                                               .read<NewPurchaseCubit>()
                                               .setInvoiceNumber(null),
-                                          icon: const Icon(
+                                          icon: Icon(
                                             Icons.close,
-                                            color: kBlackColor900,
+                                            color: context
+                                                .appColors
+                                                .onSurfaceSecondary,
                                           ),
                                         ),
                                 ),
@@ -398,8 +402,8 @@ class _InvoiceDataState extends State<InvoiceData>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
-                          RichText(
-                            text: TextSpan(
+                          Text.rich(
+                            TextSpan(
                               text: LocaleKeys.the_supplier.tr(),
                               style: textTheme.titleMedium,
                               children: const <InlineSpan>[kMandatoryField],
@@ -516,10 +520,10 @@ class _InvoiceDataState extends State<InvoiceData>
                                         vertical: 12,
                                         horizontal: 18,
                                       ),
-                                      child: RichText(
+                                      child: Text.rich(
                                         textDirection: TextDirection.ltr,
                                         textAlign: TextAlign.left,
-                                        text: TextSpan(
+                                        TextSpan(
                                           style: textTheme.bodyLarge,
                                           children: <TextSpan>[
                                             TextSpan(
@@ -553,8 +557,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                         (b?.name.length ?? 0)
                                   ? -1
                                   : 1,
-                              labelWidget: RichText(
-                                text: TextSpan(
+                              labelWidget: Text.rich(
+                                TextSpan(
                                   text: LocaleKeys.supplier_name.tr(),
                                   style: fieldLabelTextStyle,
                                   children: const <InlineSpan>[kMandatoryField],
@@ -604,218 +608,233 @@ class _InvoiceDataState extends State<InvoiceData>
                                   previous.selectedSupplier?.phoneNumber !=
                                       current.selectedSupplier?.phoneNumber ||
                                   previous.suppliers != current.suppliers,
-                          builder: (BuildContext context, NewPurchaseState state) {
-                            return CustomAutoCompleteTextField<Supplier?>(
-                              // autoCompleteFieldKey: autoCompleteFieldKey,
-                              enabled: !state.requestStatus.isLoading,
-                              maxLength: PhoneFieldHelper.maxLength,
-                              errorText: LocaleKeys.add_supplier_phone_number
-                                  .tr(),
-                              controller: supplierPhoneController,
-                              errorTextDirection: isRtl
-                                  ? TextDirection.rtl
-                                  : null,
-                              suggestions: state.suppliers,
-                              textChanged: (String value) {
-                                // Do not update cubit on every keystroke. We'll
-                                // sync the controller value to the cubit when
-                                // the user taps the Next button.
-                                if (_isSelectingSupplier) return;
-                                logger.i(
-                                  'Supplier phone edited (local): $value',
-                                );
-                              },
-                              focusNode: widget.supplierPhoneFocusNode,
-                              textInputAction: TextInputAction.next,
-                              keyboardType: TextInputType.phone,
-                              inputFormatters: PhoneFieldHelper.getFormatters(
-                                state.selectedCountry.countryCode,
-                              ),
-                              validator: (String? value) =>
-                                  PhoneFieldHelper.validate(
-                                    value: value,
-                                    isoCode: state.selectedCountry.countryCode,
-                                    errorMessage: LocaleKeys
-                                        .you_must_enter_the_phone_number_correctly
-                                        .tr(),
-                                  ),
-                              itemSorter: (Supplier? a, Supplier? b) =>
-                                  a?.name == b?.name
-                                  ? 0
-                                  : (a?.name.length ?? 0) >
-                                        (b?.name.length ?? 0)
-                                  ? -1
-                                  : 1,
-                              itemSubmitted: (Supplier? value) {
-                                _isSelectingSupplier = true;
-                                supplierPhoneController.text =
-                                    value?.phoneNumber ?? '';
-                                supplierNameController.text = value?.name ?? '';
+                          builder:
+                              (
+                                BuildContext context,
+                                NewPurchaseState state,
+                              ) => CustomAutoCompleteTextField<Supplier?>(
+                                // autoCompleteFieldKey: autoCompleteFieldKey,
+                                enabled: !state.requestStatus.isLoading,
+                                maxLength: PhoneFieldHelper.maxLength,
+                                errorText: LocaleKeys.add_supplier_phone_number
+                                    .tr(),
+                                controller: supplierPhoneController,
+                                errorTextDirection: isRtl
+                                    ? TextDirection.rtl
+                                    : null,
+                                suggestions: state.suppliers,
+                                textChanged: (String value) {
+                                  // Do not update cubit on every keystroke. We'll
+                                  // sync the controller value to the cubit when
+                                  // the user taps the Next button.
+                                  if (_isSelectingSupplier) {
+                                    return;
+                                  }
+                                },
+                                focusNode: widget.supplierPhoneFocusNode,
+                                textInputAction: TextInputAction.next,
+                                keyboardType: TextInputType.phone,
+                                inputFormatters: PhoneFieldHelper.getFormatters(
+                                  state.selectedCountry.countryCode,
+                                ),
+                                validator: (String? value) =>
+                                    PhoneFieldHelper.validate(
+                                      value: value,
+                                      isoCode:
+                                          state.selectedCountry.countryCode,
+                                      errorMessage: LocaleKeys
+                                          .you_must_enter_the_phone_number_correctly
+                                          .tr(),
+                                    ),
+                                itemSorter: (Supplier? a, Supplier? b) =>
+                                    a?.name == b?.name
+                                    ? 0
+                                    : (a?.name.length ?? 0) >
+                                          (b?.name.length ?? 0)
+                                    ? -1
+                                    : 1,
+                                itemSubmitted: (Supplier? value) {
+                                  _isSelectingSupplier = true;
+                                  supplierPhoneController.text =
+                                      value?.phoneNumber ?? '';
+                                  supplierNameController.text =
+                                      value?.name ?? '';
 
-                                final Country? extractedCountry =
-                                    CountryParser.tryParsePhoneCode(
-                                      value?.dialCode ?? '',
-                                    );
+                                  final Country? extractedCountry =
+                                      CountryParser.tryParsePhoneCode(
+                                        value?.dialCode ?? '',
+                                      );
 
-                                if (extractedCountry != null) {
-                                  context
-                                      .read<NewPurchaseCubit>()
-                                      .setSupplierDialCode(extractedCountry);
-                                }
+                                  if (extractedCountry != null) {
+                                    context
+                                        .read<NewPurchaseCubit>()
+                                        .setSupplierDialCode(extractedCountry);
+                                  }
 
-                                context.read<NewPurchaseCubit>().setSupplier(
-                                  value,
-                                );
+                                  context.read<NewPurchaseCubit>().setSupplier(
+                                    value,
+                                  );
 
-                                // Reset flag after a short delay to allow for any pending callbacks
-                                Future<void>.delayed(
-                                  const Duration(milliseconds: 100),
-                                  () => _isSelectingSupplier = false,
-                                );
+                                  // Reset flag after a short delay to allow for any pending callbacks
+                                  Future<void>.delayed(
+                                    const Duration(milliseconds: 100),
+                                    () => _isSelectingSupplier = false,
+                                  );
 
-                                widget.invoiceNumberFocusNode.requestFocus();
+                                  widget.invoiceNumberFocusNode.requestFocus();
 
-                                return value;
-                              },
-                              itemFilter: (Supplier? suggestion, String input) {
-                                final String namePattern =
-                                    (suggestion?.name ?? '').toLowerCase();
-                                final String phoneNumberPattern =
-                                    (suggestion?.phoneNumber ?? '')
-                                        .toLowerCase();
-                                input = input.toLowerCase();
+                                  return value;
+                                },
+                                itemFilter:
+                                    (Supplier? suggestion, String input) {
+                                      final String namePattern =
+                                          (suggestion?.name ?? '')
+                                              .toLowerCase();
+                                      final String phoneNumberPattern =
+                                          (suggestion?.phoneNumber ?? '')
+                                              .toLowerCase();
+                                      input = input.toLowerCase();
 
-                                return namePattern.contains(input) ||
-                                    phoneNumberPattern.contains(input);
-                              },
-                              itemBuilder:
-                                  (
-                                    BuildContext context,
-                                    Supplier? suggestion,
-                                  ) => Directionality(
-                                    textDirection: TextDirection.ltr,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12,
-                                        horizontal: 18,
-                                      ),
-                                      child: RichText(
-                                        textDirection: TextDirection.ltr,
-                                        textAlign: TextAlign.left,
-                                        text: TextSpan(
-                                          style: textTheme.bodyLarge,
-                                          children: <TextSpan>[
-                                            TextSpan(
-                                              text:
-                                                  suggestion
-                                                      ?.fullPhoneNumber
-                                                      .formatPhoneNumber ??
-                                                  '',
-                                            ),
-                                            TextSpan(
-                                              text:
-                                                  (suggestion
-                                                          ?.phoneNumber
-                                                          .isNotBlank ??
-                                                      false)
-                                                  ? ' | '
-                                                  : '',
-                                            ),
-                                            TextSpan(
-                                              text: suggestion?.name ?? '',
-                                            ),
-                                          ],
+                                      return namePattern.contains(input) ||
+                                          phoneNumberPattern.contains(input);
+                                    },
+                                itemBuilder:
+                                    (
+                                      BuildContext context,
+                                      Supplier? suggestion,
+                                    ) => Directionality(
+                                      textDirection: TextDirection.ltr,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12,
+                                          horizontal: 18,
+                                        ),
+                                        child: Text.rich(
+                                          textDirection: TextDirection.ltr,
+                                          textAlign: TextAlign.left,
+                                          TextSpan(
+                                            style: textTheme.bodyLarge,
+                                            children: <TextSpan>[
+                                              TextSpan(
+                                                text:
+                                                    suggestion
+                                                        ?.fullPhoneNumber
+                                                        .formatPhoneNumber ??
+                                                    '',
+                                              ),
+                                              TextSpan(
+                                                text:
+                                                    (suggestion
+                                                            ?.phoneNumber
+                                                            .isNotBlank ??
+                                                        false)
+                                                    ? ' | '
+                                                    : '',
+                                              ),
+                                              TextSpan(
+                                                text: suggestion?.name ?? '',
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                              labelWidget: RichText(
-                                text: TextSpan(
-                                  text: LocaleKeys.supplier_phone_number.tr(),
-                                  style: fieldLabelTextStyle,
-                                  children: const <InlineSpan>[kMandatoryField],
-                                ),
-                              ),
-                              prefixWidget: Padding(
-                                padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                                child: IntrinsicHeight(
-                                  child: Row(
-                                    spacing: 6,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: <Widget>[
-                                      // Dial code
-                                      BlocBuilder<
-                                        NewPurchaseCubit,
-                                        NewPurchaseState
-                                      >(
-                                        buildWhen:
-                                            (
-                                              NewPurchaseState previous,
-                                              NewPurchaseState current,
-                                            ) =>
-                                                previous.selectedCountry !=
-                                                current.selectedCountry,
-                                        builder:
-                                            (
-                                              BuildContext context,
-                                              NewPurchaseState state,
-                                            ) => DialPicker(
-                                              favoriteCountries:
-                                                  CountryPreferencesService
-                                                      .instance
-                                                      .favoriteCountries,
-                                              listenable:
-                                                  CountryPreferencesService
-                                                      .instance,
-                                              selectedCountry:
-                                                  state.selectedCountry,
-                                              onSelectCountry:
-                                                  (Country country) {
-                                                    context
-                                                        .read<
-                                                          NewPurchaseCubit
-                                                        >()
-                                                        .setSupplierDialCode(
-                                                          country,
-                                                        );
-                                                    CountryPreferencesService
-                                                        .instance
-                                                        .moveToTop(
-                                                          country.countryCode,
-                                                        );
-                                                  },
-                                            ),
-                                      ),
-
-                                      // Divider
-                                      const VerticalDivider(
-                                        width: 3,
-                                        endIndent: 2,
-                                        indent: 2,
-                                        color: kBlackColor,
-                                      ),
+                                labelWidget: Text.rich(
+                                  TextSpan(
+                                    text: LocaleKeys.supplier_phone_number.tr(),
+                                    style: fieldLabelTextStyle,
+                                    children: const <InlineSpan>[
+                                      kMandatoryField,
                                     ],
                                   ),
                                 ),
-                              ),
-                              suffixWidget:
-                                  (state.selectedSupplier?.phoneNumber).isBlank
-                                  ? null
-                                  : IconButton(
-                                      onPressed: () {
-                                        context
-                                            .read<NewPurchaseCubit>()
-                                            .setSupplierPhoneNumber('');
-                                        supplierPhoneController.clear();
-                                      },
-                                      icon: const Icon(
-                                        Icons.close,
-                                        color: kBlackColor900,
-                                      ),
+                                prefixWidget: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    0,
+                                    8,
+                                    8,
+                                    8,
+                                  ),
+                                  child: IntrinsicHeight(
+                                    child: Row(
+                                      spacing: 6,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: <Widget>[
+                                        // Dial code
+                                        BlocBuilder<
+                                          NewPurchaseCubit,
+                                          NewPurchaseState
+                                        >(
+                                          buildWhen:
+                                              (
+                                                NewPurchaseState previous,
+                                                NewPurchaseState current,
+                                              ) =>
+                                                  previous.selectedCountry !=
+                                                  current.selectedCountry,
+                                          builder:
+                                              (
+                                                BuildContext context,
+                                                NewPurchaseState state,
+                                              ) => DialPicker(
+                                                favoriteCountries:
+                                                    CountryPreferencesService
+                                                        .instance
+                                                        .favoriteCountries,
+                                                listenable:
+                                                    CountryPreferencesService
+                                                        .instance,
+                                                selectedCountry:
+                                                    state.selectedCountry,
+                                                onSelectCountry:
+                                                    (Country country) {
+                                                      context
+                                                          .read<
+                                                            NewPurchaseCubit
+                                                          >()
+                                                          .setSupplierDialCode(
+                                                            country,
+                                                          );
+                                                      CountryPreferencesService
+                                                          .instance
+                                                          .moveToTop(
+                                                            country.countryCode,
+                                                          );
+                                                    },
+                                              ),
+                                        ),
+
+                                        // Divider
+                                        VerticalDivider(
+                                          width: 3,
+                                          endIndent: 2,
+                                          indent: 2,
+                                          color: context
+                                              .appColors
+                                              .onSurfaceSecondary,
+                                        ),
+                                      ],
                                     ),
-                            );
-                          },
+                                  ),
+                                ),
+                                suffixWidget:
+                                    (state.selectedSupplier?.phoneNumber)
+                                        .isBlank
+                                    ? null
+                                    : IconButton(
+                                        onPressed: () {
+                                          context
+                                              .read<NewPurchaseCubit>()
+                                              .setSupplierPhoneNumber('');
+                                          supplierPhoneController.clear();
+                                        },
+                                        icon: const Icon(
+                                          Icons.close,
+                                          color: kBlackColor900,
+                                        ),
+                                      ),
+                              ),
                         ),
                       ),
                     ),
@@ -823,8 +842,8 @@ class _InvoiceDataState extends State<InvoiceData>
                     // Invoice category.
                     Padding(
                       padding: rowPadding.copyWith(top: 16),
-                      child: RichText(
-                        text: TextSpan(
+                      child: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.invoice_category.tr(),
                           style: textTheme.titleMedium,
                           children: const <InlineSpan>[kMandatoryField],
@@ -872,12 +891,12 @@ class _InvoiceDataState extends State<InvoiceData>
                                     ),
                                     decoration: kContainerDecoration.copyWith(
                                       color: isSelected
-                                          ? kPrimaryColor100
-                                          : kWhiteColor,
+                                          ? context.appColors.infoCardHeader
+                                          : context.appColors.surface,
                                       border: Border.all(
                                         color: isSelected
-                                            ? kPrimaryColor
-                                            : kWhiteColor200,
+                                            ? context.appColors.primary
+                                            : context.appColors.outline,
                                       ),
                                     ),
                                     child: Row(
@@ -900,7 +919,9 @@ class _InvoiceDataState extends State<InvoiceData>
                                             category.tr(),
                                             style: textTheme.titleMedium
                                                 ?.copyWith(
-                                                  color: kDarkWhiteColor500,
+                                                  color: context
+                                                      .appColors
+                                                      .onSurfaceHint,
                                                 ),
                                           ),
                                         ),
@@ -937,21 +958,29 @@ class _InvoiceDataState extends State<InvoiceData>
                                             widget.currentUser;
 
                                         return InfoCard(
-                                          title: RichText(
-                                            text: TextSpan(
+                                          titleBackgroundColor:
+                                              context.appColors.infoCardHeader,
+                                          backgroundColor:
+                                              context.appColors.surface,
+                                          title: Text.rich(
+                                            TextSpan(
                                               text: LocaleKeys
                                                   .beneficiary_of_purchases
                                                   .tr(),
                                               style: textTheme.titleMedium
                                                   ?.copyWith(
-                                                    color: kBlackColor,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurface,
                                                   ),
                                               children: <InlineSpan>[
                                                 TextSpan(
                                                   text: ' *',
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
-                                                        color: kRedColor,
+                                                        color: context
+                                                            .appColors
+                                                            .error,
                                                       ),
                                                 ),
                                               ],
@@ -1016,24 +1045,33 @@ class _InvoiceDataState extends State<InvoiceData>
                                   enabled: shouldShimmer,
                                   child: InfoCard(
                                     title: Skeleton.keep(
-                                      child: RichText(
-                                        text: TextSpan(
+                                      child: Text.rich(
+                                        TextSpan(
                                           text: LocaleKeys
                                               .beneficiary_of_purchases
                                               .tr(),
                                           style: textTheme.titleMedium
-                                              ?.copyWith(color: kBlackColor),
+                                              ?.copyWith(
+                                                color:
+                                                    context.appColors.onSurface,
+                                              ),
                                           children: <InlineSpan>[
                                             TextSpan(
                                               text: ' *',
                                               style: textTheme.titleMedium
-                                                  ?.copyWith(color: kRedColor),
+                                                  ?.copyWith(
+                                                    color:
+                                                        context.appColors.error,
+                                                  ),
                                             ),
                                           ],
                                         ),
                                       ),
                                     ),
                                     bodyPadding: const EdgeInsets.all(12),
+                                    backgroundColor: context.appColors.surface,
+                                    titleBackgroundColor:
+                                        context.appColors.infoCardHeader,
                                     body: displayUsers.isEmpty
                                         ? Padding(
                                             padding: const EdgeInsets.all(8),
@@ -1044,7 +1082,9 @@ class _InvoiceDataState extends State<InvoiceData>
                                               textAlign: TextAlign.center,
                                               style: textTheme.titleMedium
                                                   ?.copyWith(
-                                                    color: kGrayColor500,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurfaceVariant,
                                                   ),
                                             ),
                                           )

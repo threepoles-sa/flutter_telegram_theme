@@ -3,23 +3,28 @@ import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/auth_helper.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
+import 'package:salon_template/modules/lists/widgets/theme_toggle_button.dart';
 // login_view navigation not used here; inline login uses LoginCubit
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/staggered_animation_item.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_text_styles.dart';
+import 'package:salon_template/themes/v2/app_theme.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/language_selector_widget.dart';
@@ -27,10 +32,8 @@ import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
-import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
@@ -78,6 +81,39 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     super.dispose();
   }
 
+  void _persistThemeModePreference(bool isDarkMode) {
+    if (!GetIt.I.isRegistered<UserSettingsCubit>() ||
+        !GetIt.I.isRegistered<AppServices>()) {
+      return;
+    }
+
+    final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
+    final AppServices appServices = GetIt.I<AppServices>();
+    final UserPreferences previousPreferences =
+        userSettingsCubit.state.userPreferences;
+    final UserPreferences updatedPreferences = previousPreferences.copyWith(
+      isDarkModeEnabled: isDarkMode,
+    );
+
+    userSettingsCubit.updateUserPreferences(updatedPreferences);
+
+    appServices.updateUserPreferences(updatedPreferences).catchError((
+      Object error,
+      StackTrace stackTrace,
+    ) {
+      logger.e(
+        'Error while updating theme mode from welcome screen.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      userSettingsCubit.updateUserPreferences(previousPreferences);
+
+      if (mounted) {
+        CustomSnackBar.error(context, message: LocaleKeys.error_happened.tr());
+      }
+    });
+  }
+
   // Shared login submission logic extracted so it can be invoked from the
   // keyboard's submit action (onEditingComplete) or the login button.
   Future<void> _submitPhoneLogin(LoginCubit loginCubit) async {
@@ -112,7 +148,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
       await AuthHelper.startAuthProcess(
         context: context,
-        phoneNumber: loginCubit.state.phoneNumber ?? '',
+        phoneNumber: loginCubit.state.phoneNumber,
         isPasswordExist: isUserHasPassword ?? false,
         authSettings: GetIt.I<AppServices>().authSettings,
         onCancel: (_) => mounted && !loginCubit.isClosed
@@ -153,7 +189,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     OtpRoute(
                       verificationPurpose: VerificationPurpose.login,
                       dialCode: loginCubit.state.selectedCountry.phoneCode,
-                      phoneNumber: loginCubit.state.phoneNumber ?? '',
+                      phoneNumber: loginCubit.state.phoneNumber,
                       otp: data['otp'] ?? data['code'] ?? '',
                       objectId: data['object_id'] ?? '',
                     ),
@@ -190,9 +226,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     Duration effectiveDelay(Duration base, bool backFromValueProp) =>
         base +
         (backFromValueProp ? const Duration(milliseconds: 500) : Duration.zero);
-    final ThemeData appTheme = context.appTheme;
-    final TextTheme textTheme = appTheme.textTheme;
-    final bool isArabic = context.locale.languageCode == 'ar';
+    final AppTextStyles appTextStyles = context.appTextStyles;
+    final AppColors appColors = context.appColors;
 
     return BlocBuilder<OnboardingCubit, OnboardingState>(
       builder: (BuildContext context, OnboardingState state) {
@@ -203,6 +238,21 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         final String subtitle =
             state.content?.welcome?.getSubtitle(context.locale.languageCode) ??
             LocaleKeys.welcome_fallback_subtitle.tr();
+        final UserSettingsCubit? userSettingsCubit =
+            GetIt.I.isRegistered<UserSettingsCubit>()
+            ? GetIt.I<UserSettingsCubit>()
+            : null;
+        final bool isWelcomeDarkMode =
+            userSettingsCubit?.state.userPreferences.isDarkModeEnabled ??
+            MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+        final Color titleColor = isWelcomeDarkMode
+            ? appColors.onOnboardingCard
+            : appColors.onSurface;
+        final Color subtitleColor = isWelcomeDarkMode
+            ? appColors.onOnboardingCard.withOpacity(0.72)
+            : appColors.onSurfaceSecondary;
+        final Color darkActionColor = appColors.onOnboardingCard;
+        final Color darkActionTextColor = kBlackColor900;
 
         return Scaffold(
           backgroundColor: Colors.transparent,
@@ -235,7 +285,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             const Duration(milliseconds: 450),
                             backFromValueProp,
                           ),
-                          child: Image.asset(AppStrings.appLogo, width: 150),
+                          child: Image.asset(
+                            AppStrings.appLogo(isWelcomeDarkMode),
+                            width: 150,
+                          ),
                         ),
                         const SizedBox(height: 40),
 
@@ -250,8 +303,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           slideOffset: const Offset(0, 1.0),
                           child: Text(
                             title,
-                            style: textTheme.headlineMedium?.copyWith(
+                            style: appTextStyles.headlineSmall.copyWith(
                               fontWeight: FontWeight.w500,
+                              color: titleColor,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -273,8 +327,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             ),
                             child: Text(
                               subtitle,
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: kDarkWhiteColor500,
+                              style: appTextStyles.bodyLarge.copyWith(
+                                color: subtitleColor,
                               ),
                               textAlign: TextAlign.center,
                             ),
@@ -301,53 +355,60 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               child: Padding(
                                 padding: const EdgeInsets.only(bottom: 12.0),
                                 child: BlocBuilder<LoginCubit, LoginState>(
-                                  builder: (BuildContext context, LoginState state) {
-                                    return Directionality(
-                                      textDirection: TextDirection.ltr,
-                                      child: BorderlessTextField(
-                                        controller: _phoneController,
-                                        focusNode: _phoneFocusNode,
-                                        enabled: _isLoginMode,
-                                        keyboardType: TextInputType.phone,
-                                        textInputAction: TextInputAction.done,
-                                        onEditingComplete: () async {
-                                          if (_isLoginMode) {
-                                            final LoginCubit loginCubit =
-                                                context.read<LoginCubit>();
-                                            await _submitPhoneLogin(loginCubit);
-                                          }
-                                        },
-                                        maxLength: PhoneFieldHelper.maxLength,
-                                        inputFormatters:
-                                            PhoneFieldHelper.getFormatters(
-                                              state.selectedCountry.countryCode,
-                                            ),
-                                        labelWidget: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: <Widget>[
-                                            const Text(
-                                              '* ',
-                                              style: TextStyle(
-                                                color: kRedColor,
-                                                fontSize: 16,
-                                              ),
-                                            ),
-                                            Text(
-                                              LocaleKeys.phone_number.tr(),
-                                              style: textTheme.bodyLarge
-                                                  ?.copyWith(
-                                                    color: kBlackColor900,
-                                                  ),
-                                            ),
-                                          ],
-                                        ),
-                                        prefixWidget: Padding(
-                                          padding: const EdgeInsets.fromLTRB(
-                                            0,
-                                            8,
-                                            8,
-                                            8,
+                                  builder: (BuildContext context, LoginState state) => Directionality(
+                                    textDirection: TextDirection.ltr,
+                                    child: BorderlessTextField(
+                                      useOnboardingTheme: isWelcomeDarkMode,
+                                      controller: _phoneController,
+                                      focusNode: _phoneFocusNode,
+                                      enabled: _isLoginMode,
+                                      keyboardType: TextInputType.phone,
+                                      textInputAction: TextInputAction.done,
+                                      onEditingComplete: () async {
+                                        if (_isLoginMode) {
+                                          final LoginCubit loginCubit = context
+                                              .read<LoginCubit>();
+                                          await _submitPhoneLogin(loginCubit);
+                                        }
+                                      },
+                                      maxLength: PhoneFieldHelper.maxLength,
+                                      inputFormatters:
+                                          PhoneFieldHelper.getFormatters(
+                                            state.selectedCountry.countryCode,
                                           ),
+                                      labelWidget: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          const Text(
+                                            '* ',
+                                            style: TextStyle(
+                                              color: kRedColor,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                          Text(
+                                            LocaleKeys.phone_number.tr(),
+                                            style: appTextStyles.bodyLarge
+                                                .copyWith(
+                                                  color: isWelcomeDarkMode
+                                                      ? appColors
+                                                            .onOnboardingCard
+                                                      : appColors.onSurface,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                      prefixWidget: Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          0,
+                                          8,
+                                          8,
+                                          8,
+                                        ),
+                                        child: Theme(
+                                          data: isWelcomeDarkMode
+                                              ? AppTheme.darkTheme
+                                              : AppTheme.lightTheme,
                                           child: IntrinsicHeight(
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
@@ -389,33 +450,36 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                                         },
                                                       ),
                                                 ),
-                                                const VerticalDivider(
+                                                VerticalDivider(
                                                   width: 15,
                                                   endIndent: 2,
                                                   indent: 2,
-                                                  color: kBlackColor,
+                                                  color: isWelcomeDarkMode
+                                                      ? appColors
+                                                            .onOnboardingCard
+                                                      : appColors.onSurface,
                                                 ),
                                               ],
                                             ),
                                           ),
                                         ),
-                                        suffixWidget: kEmptyIcon,
-                                        onChanged: (String value) => context
-                                            .read<LoginCubit>()
-                                            .validatePhoneNumber(value),
-                                        validator: (String? value) =>
-                                            PhoneFieldHelper.validate(
-                                              value: value,
-                                              isoCode: state
-                                                  .selectedCountry
-                                                  .countryCode,
-                                              errorMessage: LocaleKeys
-                                                  .you_must_enter_the_phone_number_correctly
-                                                  .tr(),
-                                            ),
                                       ),
-                                    );
-                                  },
+                                      suffixWidget: kEmptyIcon,
+                                      onChanged: (String value) => context
+                                          .read<LoginCubit>()
+                                          .validatePhoneNumber(value),
+                                      validator: (String? value) =>
+                                          PhoneFieldHelper.validate(
+                                            value: value,
+                                            isoCode: state
+                                                .selectedCountry
+                                                .countryCode,
+                                            errorMessage: LocaleKeys
+                                                .you_must_enter_the_phone_number_correctly
+                                                .tr(),
+                                          ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             );
@@ -453,11 +517,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   )
                                 : const Duration(milliseconds: 260);
 
-                            // determine which button is shown first in the current layout
-                            final bool registerFirst = !_isLoginMode;
-                            final bool registerFilled = registerFirst;
-                            final bool loginFilled = !registerFirst;
-
                             final Widget
                             registerButton = StaggeredAnimationItem(
                               key: ValueKey<String>(
@@ -479,14 +538,24 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                             .create_new_salon_account
                                             .tr(),
                                         isLoading: false,
-                                        bgColor: _isLoginMode
-                                            ? Colors.white
-                                            : kOnBoardingPrimaryColor,
-                                        textColor: _isLoginMode
-                                            ? kOnBoardingPrimaryColor
-                                            : Colors.white,
+                                        bgColor: isWelcomeDarkMode
+                                            ? (_isLoginMode
+                                                  ? Colors.transparent
+                                                  : darkActionColor)
+                                            : (_isLoginMode
+                                                  ? Colors.white
+                                                  : kOnBoardingPrimaryColor),
+                                        textColor: isWelcomeDarkMode
+                                            ? (_isLoginMode
+                                                  ? darkActionColor
+                                                  : darkActionTextColor)
+                                            : (_isLoginMode
+                                                  ? kOnBoardingPrimaryColor
+                                                  : Colors.white),
                                         outlined: _isLoginMode,
-                                        borderColor: kOnBoardingPrimaryColor,
+                                        borderColor: isWelcomeDarkMode
+                                            ? darkActionColor
+                                            : kOnBoardingPrimaryColor,
                                         isEnabled: !loginState.isLoading,
                                         onPressed: () {
                                           // Track register_click event
@@ -524,14 +593,24 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   child: IndicatorButton(
                                     text: LocaleKeys.login.tr(),
                                     isLoading: loginState.isLoading,
-                                    bgColor: _isLoginMode
-                                        ? kOnBoardingPrimaryColor
-                                        : Colors.white,
-                                    textColor: _isLoginMode
-                                        ? Colors.white
-                                        : kOnBoardingPrimaryColor,
+                                    bgColor: isWelcomeDarkMode
+                                        ? (_isLoginMode
+                                              ? darkActionColor
+                                              : Colors.transparent)
+                                        : (_isLoginMode
+                                              ? kOnBoardingPrimaryColor
+                                              : Colors.white),
+                                    textColor: isWelcomeDarkMode
+                                        ? (_isLoginMode
+                                              ? darkActionTextColor
+                                              : darkActionColor)
+                                        : (_isLoginMode
+                                              ? Colors.white
+                                              : kOnBoardingPrimaryColor),
                                     outlined: !_isLoginMode,
-                                    borderColor: kOnBoardingPrimaryColor,
+                                    borderColor: isWelcomeDarkMode
+                                        ? darkActionColor
+                                        : kOnBoardingPrimaryColor,
                                     isEnabled: !loginState.isLoading,
                                     onPressed: () async {
                                       // If not in login mode, animate into it by first
@@ -642,8 +721,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                           await AuthHelper.startAuthProcess(
                                             context: context,
                                             phoneNumber:
-                                                loginCubit.state.phoneNumber ??
-                                                '',
+                                                loginCubit.state.phoneNumber,
                                             isPasswordExist:
                                                 isUserHasPassword ?? false,
                                             authSettings: GetIt.I<AppServices>()
@@ -730,8 +808,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                                           phoneNumber:
                                                               loginCubit
                                                                   .state
-                                                                  .phoneNumber ??
-                                                              '',
+                                                                  .phoneNumber,
                                                           otp:
                                                               data['otp'] ??
                                                               data['code'] ??
@@ -908,28 +985,70 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   // Measurement of the phone widget is done via an OverlayEntry
                   // inside the login builder so we don't need a hidden stack child
                   // here.
-                  Positioned(
+                  PositionedDirectional(
                     top: 48,
-                    left: isArabic ? null : 16,
-                    right: isArabic ? 16 : null,
+                    start: 16,
+                    end: 16,
                     child: BlocBuilder<LoginCubit, LoginState>(
                       builder: (BuildContext context, LoginState loginState) =>
                           AbsorbPointer(
                             absorbing: loginState.isLoading,
                             child: StaggeredAnimationItem(
                               key: ValueKey<String>(
-                                'lang_${backFromValueProp ? 1 : 0}',
+                                'top_controls_${backFromValueProp ? 1 : 0}',
                               ),
                               delay: effectiveDelay(
                                 const Duration(milliseconds: 400),
                                 backFromValueProp,
                               ),
-                              child: LanguageSelectorWidget(
-                                selectedLanguageCode:
-                                    context.locale.languageCode,
-                                onLanguageChanged: (String languageCode) {
-                                  context.setLocale(Locale(languageCode));
-                                },
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Theme(
+                                    data: isWelcomeDarkMode
+                                        ? AppTheme.darkTheme
+                                        : AppTheme.lightTheme,
+                                    child: LanguageSelectorWidget(
+                                      selectedLanguageCode:
+                                          context.locale.languageCode,
+                                      onLanguageChanged: (String languageCode) {
+                                        context.setLocale(Locale(languageCode));
+                                      },
+                                      textStyle: appTextStyles.bodyLarge
+                                          .copyWith(
+                                            color: isWelcomeDarkMode
+                                                ? appColors.onOnboardingCard
+                                                : null,
+                                          ),
+                                    ),
+                                  ),
+                                  if (userSettingsCubit != null)
+                                    BlocBuilder<
+                                      UserSettingsCubit,
+                                      UserSettingsState
+                                    >(
+                                      bloc: userSettingsCubit,
+                                      builder:
+                                          (
+                                            BuildContext context,
+                                            UserSettingsState settingsState,
+                                          ) => Theme(
+                                            data: isWelcomeDarkMode
+                                                ? AppTheme.darkTheme
+                                                : AppTheme.lightTheme,
+                                            child: ThemeToggleButton(
+                                              isDarkMode: settingsState
+                                                  .userPreferences
+                                                  .isDarkModeEnabled,
+                                              onToggle:
+                                                  _persistThemeModePreference,
+                                            ),
+                                          ),
+                                    )
+                                  else
+                                    const SizedBox(width: 48, height: 48),
+                                ],
                               ),
                             ),
                           ),

@@ -65,8 +65,9 @@ extension ServicesListX on List<Service> {
 
   /// Get list of services by [ReferenceableOrderItem]s list.
   List<Service> getServicesByOrderItems(
-    List<ReferenceableOrderItem> orderItems,
-  ) {
+    List<ReferenceableOrderItem> orderItems, {
+    List<Service> fallbackServices = const <Service>[],
+  }) {
     final List<Service> matchedServices = <Service>[];
 
     for (final ReferenceableOrderItem orderItem in orderItems) {
@@ -74,16 +75,55 @@ extension ServicesListX on List<Service> {
         continue;
       }
 
-      final Service? matchingService = cast<Service?>().firstWhere(
+      final Map<String, dynamic>? referencable = orderItem.referencable;
+      final Service? embeddedService =
+          referencable == null || referencable.isEmpty
+          ? null
+          : Service.fromReferencable(
+              referencable,
+              fallbackId: orderItem.serviceId,
+            );
+
+      final Service? catalogService = cast<Service?>().firstWhere(
         (Service? service) => service?.id == orderItem.serviceId,
         orElse: () => null,
       );
 
+      final Service? fallbackService = fallbackServices
+          .cast<Service?>()
+          .firstWhere(
+            (Service? service) => service?.id == orderItem.serviceId,
+            orElse: () => null,
+          );
+
+      final Service? matchingService =
+          embeddedService ?? catalogService ?? fallbackService;
+
       if (matchingService != null) {
         final double price = orderItem.total ?? matchingService.price;
+        final String? imgUrl =
+            matchingService.imgUrl ??
+            catalogService?.imgUrl ??
+            fallbackService?.imgUrl;
 
-        matchedServices.add(matchingService.copyWith(price: price));
+        matchedServices.add(
+          matchingService.copyWith(price: price, imgUrl: imgUrl),
+        );
+        continue;
       }
+
+      // Keep reservation items visible even when the source service was deleted.
+      matchedServices.add(
+        Service(
+          id: orderItem.serviceId,
+          name: orderItem.serviceId,
+          description: null,
+          duration: Duration.zero,
+          price: orderItem.total ?? 0,
+          orderCount: 0,
+          isActive: false,
+        ),
+      );
     }
 
     return matchedServices;

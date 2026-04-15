@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 
 class YearSelector extends StatefulWidget {
   final DateTime selectedYear;
@@ -106,6 +108,7 @@ class _YearSelectorState extends State<YearSelector> {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final AppColors colors = context.appColors;
     final int centerYear = widget.selectedYear.year;
 
     return SizedBox(
@@ -132,12 +135,12 @@ class _YearSelectorState extends State<YearSelector> {
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
               decoration: isSelected
                   ? BoxDecoration(
-                      color: kPrimaryColor,
+                      color: colors.primary,
                       borderRadius: BorderRadius.circular(kBorderRadius),
-                      border: Border.all(color: kPrimaryColor),
+                      border: Border.all(color: colors.primary),
                     )
                   : BoxDecoration(
-                      color: kWhiteColor100,
+                      color: colors.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(kBorderRadius),
                     ),
               child: Center(

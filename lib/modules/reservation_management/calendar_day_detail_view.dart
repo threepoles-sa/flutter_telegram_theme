@@ -377,16 +377,16 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
     );
 
     return Material(
-      color: kWhiteColor,
+      color: context.appColors.surface,
       child: Column(
         children: <Widget>[
           // Header with horizontal day selector
           Container(
             decoration: BoxDecoration(
-              color: kWhiteColor,
+              color: context.appColors.surface,
               boxShadow: <BoxShadow>[
                 BoxShadow(
-                  color: kBlackColor.withOpacity(0.1),
+                  color: context.appColors.shadow,
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -542,25 +542,25 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                         ? LinearGradient(
                                             begin: Alignment.topLeft,
                                             end: Alignment.bottomRight,
-                                            colors: <Color>[
-                                              kPrimaryColor,
-                                              kPrimaryColor.withOpacity(0.8),
+                                             colors: <Color>[
+                                              context.appColors.primary,
+                                              context.appColors.primary.withOpacity(0.8),
                                             ],
                                           )
                                         : null,
                                     color: isSelected
                                         ? null
                                         : (isToday
-                                              ? kPrimaryColor.withOpacity(0.1)
-                                              : kLighterGrayColor.withOpacity(
+                                              ? context.appColors.primaryContainer
+                                              : context.appColors.outlineVariant.withOpacity(
                                                   0.3,
                                                 )),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
                                       color: isSelected
-                                          ? kPrimaryColor
+                                          ? context.appColors.primary
                                           : (isToday
-                                                ? kPrimaryColor.withOpacity(0.5)
+                                                ? context.appColors.primary.withOpacity(0.5)
                                                 : kTransparent),
                                       width: isSelected ? 2 : 1,
                                     ),
@@ -585,8 +585,8 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                               ),
                                         style: textTheme.bodySmall?.copyWith(
                                           color: isSelected
-                                              ? kWhiteColor
-                                              : kGrayColor500,
+                                              ? context.appColors.onPrimary
+                                              : context.appColors.onSurfaceTertiary,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -595,8 +595,8 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                         '${date.day}',
                                         style: textTheme.titleLarge?.copyWith(
                                           color: isSelected
-                                              ? kWhiteColor
-                                              : kBlackColor,
+                                              ? context.appColors.onPrimary
+                                              : context.appColors.onSurface,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -661,7 +661,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                         child: Text(
                           text,
                           style: textTheme.titleMedium?.copyWith(
-                            color: kDarkWhiteColor500,
+                            color: context.appColors.onSurfaceTertiary,
                           ),
                         ),
                       ),
@@ -692,7 +692,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                             Text(
                               text ?? '',
                               style: textTheme.titleMedium?.copyWith(
-                                color: kDarkWhiteColor500,
+                                color: context.appColors.onSurfaceTertiary,
                               ),
                             ),
                             if (lastUpdated != null)
@@ -701,7 +701,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                 child: Text(
                                   '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTimeWithLatinDigits(timeFormat: timeFormat, languageCode: languageCode)}',
                                   style: textTheme.bodyMedium?.copyWith(
-                                    color: kGrayColor500,
+                                    color: context.appColors.onSurfaceTertiary,
                                   ),
                                 ),
                               ),
@@ -718,7 +718,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                         child: Text(
                           text,
                           style: textTheme.titleMedium?.copyWith(
-                            color: kDarkWhiteColor500,
+                            color: context.appColors.onSurfaceTertiary,
                           ),
                         ),
                       ),
@@ -776,13 +776,13 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                   Icon(
                                     Icons.event_busy,
                                     size: 64,
-                                    color: kGrayColor500.withOpacity(0.5),
+                                    color: context.appColors.onSurfaceTertiary.withOpacity(0.5),
                                   ),
                                   const SizedBox(height: 16),
                                   Text(
                                     LocaleKeys.there_are_no_appointments.tr(),
                                     style: textTheme.titleMedium?.copyWith(
-                                      color: kGrayColor500,
+                                      color: context.appColors.onSurfaceTertiary,
                                     ),
                                   ),
                                 ],

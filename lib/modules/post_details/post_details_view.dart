@@ -141,7 +141,7 @@ class _PostDetailsViewContentState extends State<_PostDetailsViewContent> {
     final String languageCode = context.locale.languageCode;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.post_details_title.tr()),

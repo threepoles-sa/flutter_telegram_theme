@@ -9,6 +9,7 @@ import 'package:pdf/src/pdf/page_format.dart';
 import 'package:printing/printing.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -184,20 +185,22 @@ class _InvoiceActionsBottomSheetState extends State<InvoiceActionsBottomSheet> {
           children: <Widget>[
             // Print button
             Expanded(
-              child: ElevatedButton.icon(
-                onPressed: _isLoading ? null : () => _printInvoice(context),
-                icon: const Icon(Icons.print_outlined, size: 20),
-                label: Text(LocaleKeys.print_invoice.tr()),
+              child: IndicatorButton(
+                onPressed: () => _printInvoice(context),
+                icon: const Icon(Icons.print_outlined),
+                text: LocaleKeys.print_invoice.tr(),
+                isLoading: _isLoading,
               ),
             ),
             const SizedBox(width: 12),
             // Share button
             Expanded(
-              child: ElevatedButton.icon(
-                onPressed: _isLoading ? null : () => _shareInvoice(context),
-                icon: const Icon(Icons.share_outlined, size: 20),
-                label: Text(LocaleKeys.share.tr()),
-                style: kElevatedOutlinedButtonTheme,
+              child: IndicatorButton(
+                onPressed: () => _shareInvoice(context),
+                icon: const Icon(Icons.share_outlined),
+                text: LocaleKeys.share.tr(),
+                isLoading: _isLoading,
+                outlined: true,
               ),
             ),
           ],

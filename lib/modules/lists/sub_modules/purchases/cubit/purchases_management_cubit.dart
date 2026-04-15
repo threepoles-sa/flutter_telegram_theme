@@ -61,7 +61,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
       QueryList<Purchase> purchases = const QueryList<Purchase>(
         data: <Purchase>[],
       );
-      String? errorMessage;
+      String? purchasesErrorMessage;
       await Future.wait(<Future<void>>[
         _purchasesRepository
             .getPurchases(
@@ -76,7 +76,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
             .then(
               (Either<ApiException, QueryList<Purchase>> value) => value.fold(
                 (ApiException error) {
-                  errorMessage = error.message;
+                  purchasesErrorMessage = error.message;
                 },
                 (QueryList<Purchase> value) {
                   purchases = value;
@@ -86,7 +86,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
         _purchasesRepository.getSuppliers().then(
           (Either<ApiException, List<Supplier>> value) => value.fold(
             (ApiException error) {
-              errorMessage = error.message;
+              logger.w('Get suppliers error: $error');
             },
             (List<Supplier> value) {
               suppliers = value;
@@ -98,7 +98,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
             .then(
               (Either<ApiException, List<User>> value) => value.fold(
                 (ApiException error) {
-                  errorMessage = error.message;
+                  logger.w('Get specialists error: $error');
                 },
                 (List<User> value) {
                   specialists = value;
@@ -156,9 +156,9 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
         }
       });
 
-      return errorMessage.isBlank
+      return purchasesErrorMessage.isBlank
           ? const Right<String, void>(null)
-          : Left<String, void>(errorMessage ?? '');
+          : Left<String, void>(purchasesErrorMessage ?? '');
     } catch (e, s) {
       logger.e('Error in updatePurchases', error: e, stackTrace: s);
 
@@ -178,9 +178,8 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
 
       return await _purchasesRepository
           .getPurchases(
-            userId: PermissionHelper.hasPermission(
-                      PermissionKey.viewAllPurchases,
-                    )
+            userId:
+                PermissionHelper.hasPermission(PermissionKey.viewAllPurchases)
                 ? null
                 : currentUser.id,
             filterData: state.filterData,

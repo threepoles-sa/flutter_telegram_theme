@@ -9,17 +9,19 @@ class RemoteTermsDataSource extends AbstractRepository {
   });
 
   Future<Either<ApiException, List<WidgetData>>>
-      getTermsAndConditionsWidgets() async {
+  getTermsAndConditionsWidgets() async {
     try {
-      final Response<dynamic> response =
-          await apiBaseHelper.get(endpoint: Endpoints.termsPage);
-
-      final List<WidgetData> widgets =
-          DynamicWidgetHelper.fromResponseData(response.data);
-
-      return Right<ApiException, List<WidgetData>>(
-        widgets,
+      final Response<dynamic> response = await apiBaseHelper.get(
+        endpoint: Endpoints.termsPage,
       );
+
+      final List<WidgetData> widgets = DynamicWidgetHelper.fromResponseData(
+        response.data,
+      );
+
+      return Right<ApiException, List<WidgetData>>(widgets);
+    } on ApiException catch (e) {
+      return Left<ApiException, List<WidgetData>>(e);
     } catch (e) {
       return Left<ApiException, List<WidgetData>>(
         UnknownException(message: e.toString()),

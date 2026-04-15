@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
@@ -11,11 +12,14 @@ import 'package:salon_template/data/models/location/salon_neighborhood.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_text_styles.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/feature_toggle_card.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -38,9 +42,9 @@ class LocationSelectionResult {
 /// from API-driven lists, then submits the update via [SalonRepository.updateSalon].
 class LocationSelectionSheet extends StatefulWidget {
   const LocationSelectionSheet({
-    super.key,
     required this.salonRepository,
     required this.salonId,
+    super.key,
     this.countryCode,
     this.existingPlaceGeometry,
     this.submitUpdateOnConfirm = true,
@@ -184,23 +188,25 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
     }
     _fetchingCities = true;
 
-    final result = await widget.salonRepository.getCities(
-      countryCode: widget.countryCode,
-      query: _searchController.text.trim(),
-      oldQueryList: refresh ? null : _cities,
-    );
+    final Either<ApiException, QueryList<SalonCity>> result = await widget
+        .salonRepository
+        .getCities(
+          countryCode: widget.countryCode,
+          query: _searchController.text.trim(),
+          oldQueryList: refresh ? null : _cities,
+        );
 
     if (!mounted || requestId != _citiesRequestId) {
       _fetchingCities = false;
       return false;
     }
     result.fold(
-      (error) => setState(() {
+      (ApiException error) => setState(() {
         _citiesError = error.message;
         _loadingCities = false;
         _fetchingCities = false;
       }),
-      (cities) => setState(() {
+      (QueryList<SalonCity> cities) => setState(() {
         _cities = cities;
         _citiesError = null;
         _loadingCities = false;
@@ -241,23 +247,24 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
     }
     _fetchingNeighborhoods = true;
 
-    final result = await widget.salonRepository.getNeighborhoods(
-      _selectedCity!.id,
-      query: _searchController.text.trim(),
-      oldQueryList: refresh ? null : _neighborhoods,
-    );
+    final Either<ApiException, QueryList<SalonNeighborhood>> result =
+        await widget.salonRepository.getNeighborhoods(
+          _selectedCity!.id,
+          query: _searchController.text.trim(),
+          oldQueryList: refresh ? null : _neighborhoods,
+        );
 
     if (!mounted || requestId != _neighborhoodsRequestId) {
       _fetchingNeighborhoods = false;
       return false;
     }
     result.fold(
-      (error) => setState(() {
+      (ApiException error) => setState(() {
         _neighborhoodsError = error.message;
         _loadingNeighborhoods = false;
         _fetchingNeighborhoods = false;
       }),
-      (neighborhoods) => setState(() {
+      (QueryList<SalonNeighborhood> neighborhoods) => setState(() {
         _neighborhoods = neighborhoods;
         _neighborhoodsError = null;
         _loadingNeighborhoods = false;
@@ -329,19 +336,17 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
 
     setState(() => _submitting = true);
 
-    final result = await widget.salonRepository.updateSalon(
-      salonId: widget.salonId,
-      placeGeometry: pg,
-    );
+    final Either<ApiException, Salon> result = await widget.salonRepository
+        .updateSalon(salonId: widget.salonId, placeGeometry: pg);
 
     if (!mounted) return;
 
     result.fold(
-      (error) {
+      (ApiException error) {
         setState(() => _submitting = false);
         CustomSnackBar.error(context, message: error.message);
       },
-      (salon) {
+      (Salon salon) {
         // Update local AppServices cache
         GetIt.I<AppServices>().updateSalon(salon);
         Navigator.of(context).pop(true);
@@ -355,6 +360,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
 
     final bool showNeighborhoods = _selectedCity != null;
 
@@ -364,9 +370,11 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Container(
-        decoration: const BoxDecoration(
-          color: kWhiteColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
+        decoration: BoxDecoration(
+          color: appColors.surface,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(kRadius),
+          ),
         ),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         child: Column(
@@ -379,7 +387,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: kDarkWhiteColor400,
+                  color: appColors.secondary,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -394,7 +402,9 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
             const SizedBox(height: 4),
             Text(
               LocaleKeys.campaign_location_required_message.tr(),
-              style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor500),
+              style: textTheme.bodyMedium?.copyWith(
+                color: appColors.onSurfaceHint,
+              ),
             ),
             const SizedBox(height: 16),
 
@@ -470,9 +480,9 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
             BorderlessTextField(
               controller: _searchController,
               hintText: LocaleKeys.search.tr(),
-              prefixWidget: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Icon(Icons.search, color: kDarkWhiteColor400),
+              prefixWidget: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Icon(Icons.search, color: appColors.secondary),
               ),
               onChanged: _onSearchChanged,
               suffixWidget: Padding(
@@ -506,9 +516,9 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
                           LoadingAnimationWidget.discreteCircle(
                             key: const Key('google_maps_working_hours_loading'),
                             size: 20,
-                            color: kPrimaryColor,
-                            secondRingColor: kBlueColor,
-                            thirdRingColor: kOrangeColor,
+                            color: appColors.primary,
+                            secondRingColor: appColors.info,
+                            thirdRingColor: appColors.warning,
                           ),
                           GestureDetector(
                             key: const Key('google_maps_working_hours_clear'),
@@ -594,61 +604,73 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
     );
   }
 
-  Widget _buildScrollableList(TextTheme textTheme) => EasyRefresh.builder(
-    controller: _refreshController,
-    resetAfterRefresh: true,
-    callRefreshOverOffset: 20,
-    // pull-to-refresh disabled, but infinite load remains
-    onRefresh: null,
-    onLoad: _onLoad,
-    scrollBehaviorBuilder: (ScrollPhysics? physics) =>
-        const MaterialScrollBehavior().copyWith(
-          physics: const BouncingScrollPhysics(),
-        ),
-    header: null,
-    footer: ClassicFooter(
-      position: IndicatorPosition.locator,
-      messageBuilder:
-          (
-            BuildContext context,
-            IndicatorState state,
-            String? text,
-            DateTime? lastUpdated,
-          ) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              text ?? '',
-              style: textTheme.titleMedium?.copyWith(color: kDarkWhiteColor500),
-            ),
+  Widget _buildScrollableList(TextTheme textTheme) {
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
+    return EasyRefresh.builder(
+      controller: _refreshController,
+      resetAfterRefresh: true,
+      callRefreshOverOffset: 20,
+      // pull-to-refresh disabled, but infinite load remains
+      onRefresh: null,
+      onLoad: _onLoad,
+      scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+          const MaterialScrollBehavior().copyWith(
+            physics: const BouncingScrollPhysics(),
           ),
-      textBuilder: (BuildContext context, IndicatorState state, String text) =>
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              text,
-              style: textTheme.titleMedium?.copyWith(color: kDarkWhiteColor500),
+      header: null,
+      footer: ClassicFooter(
+        position: IndicatorPosition.locator,
+        messageBuilder:
+            (
+              BuildContext context,
+              IndicatorState state,
+              String? text,
+              DateTime? lastUpdated,
+            ) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                text ?? '',
+                style: textTheme.titleMedium?.copyWith(
+                  color: appColors.onSurfaceHint,
+                ),
+              ),
             ),
-          ),
-      dragText: LocaleKeys.pull_to_refresh.tr(),
-      armedText: LocaleKeys.drop_to_refresh.tr(),
-      readyText: LocaleKeys.refreshing.tr(),
-      processingText: LocaleKeys.refreshing.tr(),
-      processedText: LocaleKeys.refreshed_successfully.tr(),
-      failedText: LocaleKeys.failed_refreshed.tr(),
-      noMoreText: LocaleKeys.no_more_data.tr(),
-      showMessage: false,
-    ),
+        textBuilder:
+            (BuildContext context, IndicatorState state, String text) =>
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    text,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: appColors.onSurfaceHint,
+                    ),
+                  ),
+                ),
+        dragText: LocaleKeys.pull_to_refresh.tr(),
+        armedText: LocaleKeys.drop_to_refresh.tr(),
+        readyText: LocaleKeys.refreshing.tr(),
+        processingText: LocaleKeys.refreshing.tr(),
+        processedText: LocaleKeys.refreshed_successfully.tr(),
+        failedText: LocaleKeys.failed_refreshed.tr(),
+        noMoreText: LocaleKeys.no_more_data.tr(),
+        showMessage: false,
+      ),
 
-    childBuilder: (BuildContext context, ScrollPhysics physics) =>
-        _buildList(textTheme, physics),
-  );
+      childBuilder: (BuildContext context, ScrollPhysics physics) =>
+          _buildList(textTheme, physics),
+    );
+  }
 
   Widget _buildList(TextTheme textTheme, ScrollPhysics physics) {
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
+    final AppTextStyles appTextStyles = Theme.of(
+      context,
+    ).extension<AppTextStyles>()!;
     final bool isNeighborhoodStep = _selectedCity != null;
 
     // helper to turn a list of cards into sliver children with separators
-    SliverList _sliverFromItems(List<Widget> items) => SliverList(
-      delegate: SliverChildBuilderDelegate((context, i) {
+    SliverList sliverFromItems(List<Widget> items) => SliverList(
+      delegate: SliverChildBuilderDelegate((BuildContext context, int i) {
         if (i.isEven) {
           return items[i ~/ 2];
         }
@@ -656,7 +678,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
       }, childCount: items.isEmpty ? 0 : items.length * 2 - 1),
     );
 
-    List<Widget> buildCityWidgets() => _cities.data.map((city) {
+    List<Widget> buildCityWidgets() => _cities.data.map((SalonCity city) {
       final bool isSelected = _selectedCity?.id == city.id;
       return FeatureToggleCard(
         availabilityNotifier: ValueNotifier<bool?>(true),
@@ -667,51 +689,54 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
         onChanged: (bool _) {},
         titleWidget: Text(
           city.localizedName(_languageCode),
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.normal),
+          style: appTextStyles.labelLarge.copyWith(
+            fontWeight: FontWeight.normal,
+          ),
         ),
         toggleWidget: isSelected
             ? Icon(
                 Icons.check_circle,
                 color: Theme.of(context).colorScheme.primary,
               )
-            : const Icon(Icons.location_on_outlined, color: kDarkWhiteColor400),
+            : Icon(Icons.location_on_outlined, color: appColors.secondary),
         icon: null,
       );
     }).toList();
 
-    List<Widget> buildNeighborhoodWidgets() => _neighborhoods.data.map((
-      neighborhood,
-    ) {
-      final bool isSelected = _selectedNeighborhood?.id == neighborhood.id;
-      return FeatureToggleCard(
-        availabilityNotifier: ValueNotifier<bool?>(true),
-        isContextEnabled: true,
-        value: isSelected,
-        isLoading: false,
-        onChanged: (bool _) {},
-        onTap: () => setState(() {
-          _selectedNeighborhood = neighborhood;
-        }),
-        toggleWidget: isSelected
-            ? Icon(
-                Icons.check_circle,
-                color: Theme.of(context).colorScheme.primary,
-              )
-            : const Icon(Icons.location_on_outlined, color: kDarkWhiteColor400),
-        titleWidget: Text(
-          neighborhood.localizedName(_languageCode),
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.normal),
-        ),
-        icon: null,
-      );
-    }).toList();
+    List<Widget> buildNeighborhoodWidgets() =>
+        _neighborhoods.data.map((SalonNeighborhood neighborhood) {
+          final bool isSelected = _selectedNeighborhood?.id == neighborhood.id;
+          return FeatureToggleCard(
+            availabilityNotifier: ValueNotifier<bool?>(true),
+            isContextEnabled: true,
+            value: isSelected,
+            isLoading: false,
+            onChanged: (bool _) {},
+            onTap: () => setState(() {
+              _selectedNeighborhood = neighborhood;
+            }),
+            toggleWidget: isSelected
+                ? Icon(
+                    Icons.check_circle,
+                    color: Theme.of(context).colorScheme.primary,
+                  )
+                : Icon(Icons.location_on_outlined, color: appColors.secondary),
+            titleWidget: Text(
+              neighborhood.localizedName(_languageCode),
+              style: appTextStyles.labelLarge.copyWith(
+                fontWeight: FontWeight.normal,
+              ),
+            ),
+            icon: null,
+          );
+        }).toList();
 
     // build sliver structure based on current step
-    List<Widget> slivers = [];
+    List<Widget> slivers = <Widget>[];
     if (!isNeighborhoodStep) {
       if (_loadingCities && _cities.data.isEmpty) {
         slivers.add(
-          _sliverFromItems(
+          sliverFromItems(
             List<Widget>.generate(
               3,
               (_) => Padding(
@@ -736,7 +761,10 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(_citiesError!, style: const TextStyle(color: kRedColor)),
+                Text(
+                  _citiesError!,
+                  style: textTheme.bodyMedium?.copyWith(color: appColors.error),
+                ),
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: () => _loadCities(refresh: true),
@@ -754,12 +782,12 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
           ),
         );
       } else {
-        slivers.add(_sliverFromItems(buildCityWidgets()));
+        slivers.add(sliverFromItems(buildCityWidgets()));
       }
     } else {
       if (_loadingNeighborhoods && _neighborhoods.data.isEmpty) {
         slivers.add(
-          _sliverFromItems(
+          sliverFromItems(
             List<Widget>.generate(
               3,
               (_) => Padding(
@@ -786,7 +814,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
               children: <Widget>[
                 Text(
                   _neighborhoodsError!,
-                  style: const TextStyle(color: kRedColor),
+                  style: textTheme.bodyMedium?.copyWith(color: appColors.error),
                 ),
                 const SizedBox(height: 8),
                 TextButton(
@@ -805,7 +833,7 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
           ),
         );
       } else {
-        slivers.add(_sliverFromItems(buildNeighborhoodWidgets()));
+        slivers.add(sliverFromItems(buildNeighborhoodWidgets()));
       }
     }
 

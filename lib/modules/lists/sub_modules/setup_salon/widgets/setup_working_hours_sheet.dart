@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -24,9 +23,9 @@ class SetupWorkingHoursSheet extends StatelessWidget {
 
     return Container(
       height: screenSize.height * 0.55,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      decoration: BoxDecoration(
+        color: context.appColors.surfaceSheet,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -37,7 +36,7 @@ class SetupWorkingHoursSheet extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: kGrayColor,
+                color: context.appColors.dragHandle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -49,12 +48,12 @@ class SetupWorkingHoursSheet extends StatelessWidget {
               height: 80,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: kGreenColor.withOpacity(0.1),
+                color: context.appColors.successIndicatorContainer,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.check_circle_outline,
                 size: 40,
-                color: kGreenColor,
+                color: context.appColors.statusSuccess,
               ),
             ),
             const SizedBox(height: 24),
@@ -64,7 +63,7 @@ class SetupWorkingHoursSheet extends StatelessWidget {
               LocaleKeys.setup_complete.tr(),
               style: textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: kBlackColor900,
+                color: context.appColors.onSurfaceSecondary,
               ),
               textAlign: TextAlign.center,
             ),
@@ -74,7 +73,7 @@ class SetupWorkingHoursSheet extends StatelessWidget {
             Text(
               LocaleKeys.configure_working_hours_desc.tr(),
               style: textTheme.bodyLarge?.copyWith(
-                color: kGrayColor500,
+                color: context.appColors.onSurfaceVariant,
                 height: 1.5,
               ),
               textAlign: TextAlign.center,
@@ -85,10 +84,10 @@ class SetupWorkingHoursSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: kPrimaryColor.withOpacity(0.05),
+                color: context.appColors.primaryContainerSubtle,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: kPrimaryColor.withOpacity(0.2),
+                  color: context.appColors.primaryOutline,
                   width: 1,
                 ),
               ),
@@ -99,12 +98,12 @@ class SetupWorkingHoursSheet extends StatelessWidget {
                     height: 48,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: kPrimaryColor.withOpacity(0.1),
+                      color: context.appColors.primaryContainerMuted,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.schedule,
                       size: 24,
-                      color: kPrimaryColor,
+                      color: context.appColors.primary,
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -116,23 +115,23 @@ class SetupWorkingHoursSheet extends StatelessWidget {
                           LocaleKeys.configure_working_hours.tr(),
                           style: textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: kBlackColor900,
+                            color: context.appColors.onSurfaceSecondary,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           LocaleKeys.opening_hours.tr(),
                           style: textTheme.bodySmall?.copyWith(
-                            color: kGrayColor500,
+                            color: context.appColors.onSurfaceVariant,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward_ios,
                     size: 16,
-                    color: kGrayColor500,
+                    color: context.appColors.onSurfaceVariant,
                   ),
                 ],
               ),
@@ -162,7 +161,7 @@ class SetupWorkingHoursSheet extends StatelessWidget {
                   },
                   child: Text(
                     LocaleKeys.setup_later.tr(),
-                    style: textTheme.bodyLarge?.copyWith(color: kGrayColor500),
+                    style: textTheme.bodyLarge?.copyWith(color: context.appColors.onSurfaceVariant),
                   ),
                 ),
               ],

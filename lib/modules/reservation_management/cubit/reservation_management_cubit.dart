@@ -12,6 +12,7 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
@@ -30,7 +31,6 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
@@ -332,20 +332,29 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         state.reservations.data.isEmpty) {
       final UserPreferences userPreferences =
           GetIt.I<UserSettingsCubit>().state.userPreferences;
-      await updateReservationGroup(
-        userPreferences: userPreferences,
-        reloadAllData: true,
-      );
+
+      final List<Service> loadedServices =
+          await getServices(userPreferences) ?? <Service>[];
+      final List<ServicesPackage> loadedPackages =
+          await getServicesPackages(userPreferences) ?? <ServicesPackage>[];
+
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            allServices: loadedServices,
+            allServicesPackages: loadedPackages,
+          ),
+        );
+      }
+
+      await updateReservationGroup(reloadAllData: true);
     }
   }
 
   /// Update the reservation group.
   ///
   /// Returns a [Future] of [bool] indicating the success of the operation.
-  Future<bool> updateReservationGroup({
-    UserPreferences? userPreferences,
-    bool reloadAllData = false,
-  }) async {
+  Future<bool> updateReservationGroup({bool reloadAllData = false}) async {
     try {
       if (reloadAllData) {
         String? eventName;
@@ -377,24 +386,11 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           getUsers().then(
             (List<User>? value) => specialists = value ?? <User>[],
           ),
-          if (userPreferences != null) ...<Future<void>>[
-            getServices(
-              userPreferences,
-            ).then((List<Service>? value) => services = value ?? <Service>[]),
-            getServicesPackages(userPreferences).then(
-              (List<ServicesPackage>? value) =>
-                  servicesPackages = value ?? <ServicesPackage>[],
-            ),
-          ],
         ]);
       }
       // Retrieve reservations.
       final bool result = await _reservationRepository
-          .getReservations(
-            filterData: state.filterData,
-            services: services,
-            servicesPackages: servicesPackages,
-          )
+          .getReservations(filterData: state.filterData)
           .then(
             (Either<ApiException, QueryList<Reservation>> value) => value.fold(
               (ApiException error) {
@@ -473,8 +469,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           .getReservations(
             filterData: state.filterData,
             oldQueryList: state.reservations,
-            services: state.allServices,
-            servicesPackages: state.allServicesPackages,
           )
           .then(
             (Either<ApiException, QueryList<Reservation>> value) => value.fold(
@@ -981,8 +975,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       // Fetch reservations with date filter
       final Either<ApiException, QueryList<Reservation>> result =
           await _reservationRepository.getReservations(
-            services: state.allServices,
-            servicesPackages: state.allServicesPackages,
             filterData: dateFilter,
             loadAll: shouldLoadAll,
           );
