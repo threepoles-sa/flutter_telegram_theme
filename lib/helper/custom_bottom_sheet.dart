@@ -28,13 +28,13 @@ import 'package:salon_template/widgets/borderless_test_field/borderless_text_fie
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/invoice_actions_bottom_sheet.dart';
 import 'package:salon_template/widgets/invoice_download_button.dart';
-import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
@@ -181,6 +181,7 @@ class CustomBottomSheet {
     double? height,
     EdgeInsetsGeometry? margin,
     EdgeInsetsGeometry? bodyPadding,
+    ThemeData? themeData,
 
     bool useRootNavigator = false,
   }) async {
@@ -204,23 +205,28 @@ class CustomBottomSheet {
             horizontal: 40,
             vertical: 24,
           ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 500),
-            child: _buildSheetContent(
-              context,
-              widget: widget,
-              borderRadius: BorderRadius.circular(kRadius),
-              title: title,
-              titleWidget: titleWidget,
-              prefixWidget: prefixWidget,
-              onConfirm: onConfirm,
-              confirmText: confirmText,
-              onCancel: onCancel,
-              cancelText: cancelText,
-              actionPadding: actionPadding,
-              bodyPadding: bodyPadding,
-              sheetPadding: sheetPadding,
-              height: height,
+          child: Theme(
+            data: themeData ?? Theme.of(context),
+            child: Builder(
+              builder: (BuildContext themedContext) => ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 500),
+                child: _buildSheetContent(
+                  themedContext,
+                  widget: widget,
+                  borderRadius: BorderRadius.circular(kRadius),
+                  title: title,
+                  titleWidget: titleWidget,
+                  prefixWidget: prefixWidget,
+                  onConfirm: onConfirm,
+                  confirmText: confirmText,
+                  onCancel: onCancel,
+                  cancelText: cancelText,
+                  actionPadding: actionPadding,
+                  bodyPadding: bodyPadding,
+                  sheetPadding: sheetPadding,
+                  height: height,
+                ),
+              ),
             ),
           ),
         ),
@@ -237,32 +243,37 @@ class CustomBottomSheet {
       enableDrag: enableDrag,
       isScrollControlled: isScrollControlled ?? true,
       routeSettings: settings,
-      builder: (BuildContext context) => Container(
-        margin:
-            margin ??
-            EdgeInsets.fromLTRB(
-              0,
-              8,
-              0,
-              MediaQuery.of(context).viewInsets.bottom,
+      builder: (BuildContext context) => Theme(
+        data: themeData ?? Theme.of(context),
+        child: Builder(
+          builder: (BuildContext themedContext) => Container(
+            margin:
+                margin ??
+                EdgeInsets.fromLTRB(
+                  0,
+                  8,
+                  0,
+                  MediaQuery.of(context).viewInsets.bottom,
+                ),
+            child: _buildSheetContent(
+              themedContext,
+              widget: widget,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(kRadius),
+              ),
+              title: title,
+              titleWidget: titleWidget,
+              prefixWidget: prefixWidget,
+              onConfirm: onConfirm,
+              confirmText: confirmText,
+              onCancel: onCancel,
+              cancelText: cancelText,
+              actionPadding: actionPadding,
+              sheetPadding: sheetPadding,
+              bodyPadding: bodyPadding,
+              height: height,
             ),
-        child: _buildSheetContent(
-          context,
-          widget: widget,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(kRadius),
           ),
-          title: title,
-          titleWidget: titleWidget,
-          prefixWidget: prefixWidget,
-          onConfirm: onConfirm,
-          confirmText: confirmText,
-          onCancel: onCancel,
-          cancelText: cancelText,
-          actionPadding: actionPadding,
-          sheetPadding: sheetPadding,
-          bodyPadding: bodyPadding,
-          height: height,
         ),
       ),
     );

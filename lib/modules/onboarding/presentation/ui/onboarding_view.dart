@@ -24,7 +24,6 @@ import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboar
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_navigation_handler.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_progress_widget.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
-import 'package:salon_template/modules/home/helpers/download_app_helper.dart';
 import 'package:salon_template/themes/v2/app_theme.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/web_content_wrapper.dart';
@@ -364,18 +363,27 @@ class _OnboardingContentState extends State<_OnboardingContent>
           !state.skipRegistration &&
           state.flowType == OnboardingFlowType.standard &&
           state.currentScreenIndex == 0;
+      final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
       return Theme(
         data: AppTheme.lightTheme,
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: isWelcomeScreen
-              ? SystemUiOverlayStyle.dark.copyWith(
-                  statusBarColor: Colors.transparent,
-                  statusBarBrightness: Brightness.light,
-                  statusBarIconBrightness: Brightness.dark,
-                  systemNavigationBarColor: Colors.white,
-                  systemNavigationBarIconBrightness: Brightness.dark,
-                )
+              ? isDarkTheme
+                    ? SystemUiOverlayStyle.light.copyWith(
+                        statusBarColor: Colors.transparent,
+                        statusBarBrightness: Brightness.dark,
+                        statusBarIconBrightness: Brightness.light,
+                        systemNavigationBarColor: kOnBoardingPrimaryColor,
+                        systemNavigationBarIconBrightness: Brightness.light,
+                      )
+                    : SystemUiOverlayStyle.dark.copyWith(
+                        statusBarColor: Colors.transparent,
+                        statusBarBrightness: Brightness.light,
+                        statusBarIconBrightness: Brightness.dark,
+                        systemNavigationBarColor: Colors.white,
+                        systemNavigationBarIconBrightness: Brightness.dark,
+                      )
               : SystemUiOverlayStyle.light.copyWith(
                   statusBarColor: Colors.transparent,
                   statusBarBrightness: Brightness.dark,
@@ -421,6 +429,9 @@ class _OnboardingContentState extends State<_OnboardingContent>
                               state.currentScreenIndex == 0)
                           ? widget.fadeToWhite
                           : false,
+                      overlayColor: isDarkTheme
+                          ? Theme.of(context).scaffoldBackgroundColor
+                          : Colors.white,
                       onExpandedComplete: null,
                       onCollapsedComplete: () {
                         widget.onCollapseBackground();
