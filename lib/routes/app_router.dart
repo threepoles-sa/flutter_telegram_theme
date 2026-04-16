@@ -16,6 +16,7 @@ import 'package:salon_template/modules/branches/branches_view.dart';
 import 'package:salon_template/modules/campaign/campaign_view.dart';
 import 'package:salon_template/modules/client_management/client_details_view.dart';
 import 'package:salon_template/modules/create_post/create_post_view.dart';
+import 'package:salon_template/modules/env_management/env_management_view.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/feedback_view.dart';
 import 'package:salon_template/modules/home/home_view.dart';
@@ -114,6 +115,7 @@ class AppRouter extends RootStackRouter {
 
   @override
   List<AutoRoute> get routes => <AutoRoute>[
+    AutoRoute(page: EnvManagementRoute.page, path: DeepLinks.envManagement),
     AutoRoute(page: ForceUpdateRoute.page, path: DeepLinks.forceUpdateScreen),
     AutoRoute(
       page: IntroRoute.page,

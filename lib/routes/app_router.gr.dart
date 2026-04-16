@@ -336,6 +336,22 @@ class CustomTemplatesRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [EnvManagementView]
+class EnvManagementRoute extends PageRouteInfo<void> {
+  const EnvManagementRoute({List<PageRouteInfo>? children})
+    : super(EnvManagementRoute.name, initialChildren: children);
+
+  static const String name = 'EnvManagementRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const EnvManagementView();
+    },
+  );
+}
+
+/// generated route for
 /// [FeedbackView]
 class FeedbackRoute extends PageRouteInfo<void> {
   const FeedbackRoute({List<PageRouteInfo>? children})

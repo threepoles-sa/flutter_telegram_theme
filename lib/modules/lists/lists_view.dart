@@ -29,6 +29,7 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/app_shell_route_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/modules/env_management/env_management_service.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
@@ -1676,6 +1677,14 @@ class ListsView extends StatelessWidget {
                                   ? appRouter.push(const SwitchAccountRoute())
                                   : null,
                             ),
+
+                            if (EnvManagementService.instance.isEnabledForBuild)
+                              PatternGridTile(
+                                icon: Icons.tune,
+                                title: 'Env Management',
+                                onTap: () =>
+                                    appRouter.push(const EnvManagementRoute()),
+                              ),
 
                             // Sign out
                             PatternGridTile(

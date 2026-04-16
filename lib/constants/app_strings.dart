@@ -2,9 +2,11 @@ import 'dart:convert';
 
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
+import 'package:salon_template/global.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 
 final class AppStrings {
   AppStrings._();
@@ -315,27 +317,54 @@ final class AppStrings {
 
   static const String noChanges = 'no_changes';
 
+  static String get environmentDataPrefix {
+    // production build should use unprefixed keys so that data remains
+    // backwards-compatible and accessible after deployment.
+    if (mainFlavor == Flavor.production) {
+      return '';
+    }
+    return 'env_${flavor.name}';
+  }
+
+  static String scopedDataKey(String key) {
+    final String prefix = environmentDataPrefix;
+    return prefix.isEmpty ? key : '${prefix}_$key';
+  }
+
+  static String scopedPreferenceKey(String key) {
+    if (key == deviceIdKey) {
+      return key;
+    }
+    return scopedDataKey(key);
+  }
+
   // Hive boxes names
-  static const String userBoxName = 'userBox';
-  static const String salonBoxName = 'salonBox';
-  static const String salonSettingsBoxName = 'salonSettingsBox';
-  static const String reservationsBoxName = 'reservationsBox';
-  static const String clientsBoxName = 'clientsBox';
-  static const String usersBoxName = 'usersBox';
-  static const String servicesBoxName = 'servicesBox';
-  static const String servicesPackagesBoxName = 'servicesPackagesBox';
-  static const String purchasesBoxName = 'purchasesBox';
-  static const String suppliersBoxName = 'suppliersBox';
-  static const String contractsBoxName = 'contractsBox';
-  static const String incentivesBoxName = 'incentivesBox';
-  static const String financialReportBoxName = 'financialReportBoxName';
-  static const String usersPurchasesBoxName = 'usersPurchasesBoxName';
-  static const String usersGeneralReportsBoxName = 'usersGeneralReportsBoxName';
-  static const String workingHoursBoxName = 'workingHoursBoxName';
-  static const String helpCenterBoxName = 'helpCenterBoxName';
+  static String get userBoxName => scopedDataKey('userBox');
+  static String get salonBoxName => scopedDataKey('salonBox');
+  static String get salonSettingsBoxName => scopedDataKey('salonSettingsBox');
+  static String get reservationsBoxName => scopedDataKey('reservationsBox');
+  static String get clientsBoxName => scopedDataKey('clientsBox');
+  static String get usersBoxName => scopedDataKey('usersBox');
+  static String get servicesBoxName => scopedDataKey('servicesBox');
+  static String get servicesPackagesBoxName =>
+      scopedDataKey('servicesPackagesBox');
+  static String get purchasesBoxName => scopedDataKey('purchasesBox');
+  static String get suppliersBoxName => scopedDataKey('suppliersBox');
+  static String get contractsBoxName => scopedDataKey('contractsBox');
+  static String get incentivesBoxName => scopedDataKey('incentivesBox');
+  static String get financialReportBoxName =>
+      scopedDataKey('financialReportBoxName');
+  static String get usersPurchasesBoxName =>
+      scopedDataKey('usersPurchasesBoxName');
+  static String get usersGeneralReportsBoxName =>
+      scopedDataKey('usersGeneralReportsBoxName');
+  static String get workingHoursBoxName => scopedDataKey('workingHoursBoxName');
+  static String get helpCenterBoxName => scopedDataKey('helpCenterBoxName');
+  static const String envManagementBoxName = 'envManagementBoxName';
 
   /// ModuleConfig storage box name used by `ShareekStoreDataService`
-  static const String moduleConfigStorageBoxName = 'module_config_storage';
+  static String get moduleConfigStorageBoxName =>
+      scopedDataKey('module_config_storage');
 
   // Hive keys
   static const String currentUserKey = 'currentUser';

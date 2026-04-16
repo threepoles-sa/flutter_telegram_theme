@@ -15,6 +15,7 @@ import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/modules/env_management/env_management_service.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/services/ui_remote_elements.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
@@ -23,7 +24,6 @@ import 'package:sharik_app_core/data/models/auth_settings.dart'
     show AuthSettings;
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
-import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/raw_contract.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -359,11 +359,28 @@ class UserRepository extends AbstractRepository {
   Future<Either<ApiException, Tuple2<Salon?, User>>> getCurrentUser({
     String? salonId,
   }) async {
+    final EnvManagementService envManagementService =
+        EnvManagementService.instance;
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
       if (!isConnected) {
-        return await _localUserDataSource.getCachedUserData();
+        final Either<ApiException, Tuple2<Salon?, User>> cachedData =
+            await _localUserDataSource.getCachedUserData();
+        return cachedData.fold(
+          (ApiException error) =>
+              Left<ApiException, Tuple2<Salon?, User>>(error),
+          (Tuple2<Salon?, User> data) =>
+              Right<ApiException, Tuple2<Salon?, User>>(
+                Tuple2<Salon?, User>(
+                  data.value1 == null
+                      ? null
+                      : envManagementService.applySalon(data.value1!),
+                  envManagementService.applyUser(data.value2),
+                ),
+              ),
+        );
       } else {
         final Response<Map<String, dynamic>> result = await apiBaseHelper.get(
           endpoint: Endpoints.me,
@@ -445,12 +462,20 @@ class UserRepository extends AbstractRepository {
         }
 
         if (user != null) {
+          final User effectiveUser = envManagementService.applyUser(user);
+          final Salon? effectiveSalon = salon == null
+              ? null
+              : envManagementService.applySalon(salon);
+
           logger.i('Fetched user: ${salon?.subscription}');
 
-          await _localUserDataSource.cacheUserData(user: user, salon: salon);
+          await _localUserDataSource.cacheUserData(
+            user: effectiveUser,
+            salon: effectiveSalon,
+          );
 
           return Right<ApiException, Tuple2<Salon?, User>>(
-            Tuple2<Salon?, User>(salon, user),
+            Tuple2<Salon?, User>(effectiveSalon, effectiveUser),
           );
         }
 
@@ -496,13 +521,23 @@ class UserRepository extends AbstractRepository {
     bool excludeOwnerUser = false,
     bool forSwitchAccount = false,
   }) async {
+    final EnvManagementService envManagementService =
+        EnvManagementService.instance;
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
       if (!isConnected) {
-        return await _localUserDataSource.getCachedFilteredUsers(
-          statuses: statuses,
-          roles: roles,
+        final Either<ApiException, List<User>> cachedData =
+            await _localUserDataSource.getCachedFilteredUsers(
+              statuses: statuses,
+              roles: roles,
+            );
+        return cachedData.fold(
+          (ApiException error) => Left<ApiException, List<User>>(error),
+          (List<User> data) => Right<ApiException, List<User>>(
+            envManagementService.applyUsers(data),
+          ),
         );
       }
 
@@ -601,7 +636,9 @@ class UserRepository extends AbstractRepository {
         roles: roles,
       );
 
-      return Right<ApiException, List<User>>(users);
+      return Right<ApiException, List<User>>(
+        envManagementService.applyUsers(users),
+      );
     } on ApiException catch (error, stackTrace) {
       logger.e('Error ApiException', error: error, stackTrace: stackTrace);
 
@@ -648,6 +685,7 @@ class UserRepository extends AbstractRepository {
               'name': user.name,
               'mobile_country_code': user.dialCode,
               'mobile_number': user.phoneNumber,
+              'roles': roles,
               if (user.email.isNotBlank) 'email': user.email,
               'nationality': user.nationality,
               'avgTime': user.aveTime.isEmpty ? '0' : user.aveTime,
