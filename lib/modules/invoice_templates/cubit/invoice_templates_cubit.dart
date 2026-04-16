@@ -266,7 +266,7 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
         invoiceData: invoiceData,
         salonImage: salonLogoUrl != null && salonLogoUrl.isNotEmpty
             ? CachedNetworkImageProvider(salonLogoUrl)
-            : const AssetImage(AppStrings.appLogo),
+            : AssetImage(AppStrings.appLogo(false)),
       );
       final Uint8List pdfBytes = await helper.buildPdfReservationInvoice(
         invoiceData: invoiceData,
@@ -449,7 +449,7 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
       return CachedNetworkImageProvider(salonLogoUrl);
     }
 
-    return const AssetImage(AppStrings.appLogo);
+    return AssetImage(AppStrings.appLogo(false));
   }
 
   InvoiceData _buildPreviewInvoiceData() {
@@ -513,7 +513,7 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
         : 'أخصائية شريك';
     final String salonLogo = salon?.imagePath?.trim().isNotEmpty == true
         ? salon!.imagePath!
-        : AppStrings.appLogo;
+        : AppStrings.appLogo(false);
 
     return InvoiceData(
       salonName: salonName,
