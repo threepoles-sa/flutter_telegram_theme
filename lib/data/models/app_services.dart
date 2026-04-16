@@ -20,6 +20,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
+import 'package:salon_template/modules/env_management/env_management_service.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/services/event_providers/mixpanel_provider.dart';
 import 'package:salon_template/services/event_providers/posthog_provider.dart';
@@ -804,6 +805,8 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> updateSalon(Salon salon, {bool updateSettings = false}) async {
+    salon = EnvManagementService.instance.applySalon(salon);
+
     // Update salon property
     _salon = salon;
 
@@ -837,9 +840,9 @@ class AppServicesImplementation extends AppServices {
     // Update BaseView and Lists setup status so UI reflects the salon state
     try {
       updateSetupProgress(
-        isSpecialistsCompleted: salon.hasSpecialists ?? false,
-        isServicesCompleted: salon.hasServices ?? false,
-        isWorkingHoursCompleted: salon.hasWeekDays ?? false,
+        isSpecialistsCompleted: salon.hasSpecialists,
+        isServicesCompleted: salon.hasServices,
+        isWorkingHoursCompleted: salon.hasWeekDays,
       );
     } catch (_) {
       // defensive: ignore if cubits aren't registered yet
@@ -872,29 +875,29 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> setUser(User user) async {
-    this.user = user;
+    this.user = EnvManagementService.instance.applyUser(user);
 
     // Update user ID in cache
-    appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '0');
+    appSettingsCache = appSettingsCache.copyWith(userId: this.user?.id ?? '0');
 
     // Update user preferences and app settings
     final UserPreferences userPreferences = appSettingsCache.getUserPreferences(
-      userId: user.id,
+      userId: this.user?.id,
     );
     userSettingsCubit.updateUserPreferences(userPreferences);
     userSettingsCubit.updateAppSettings(
-      appSettingsCache.getAppSettings(userId: user.id),
+      appSettingsCache.getAppSettings(userId: this.user?.id),
     );
 
     // Update token in ApiBaseHelper
-    if (user.token.isNotBlank) {
+    if (this.user?.token.isNotBlank ?? false) {
       GetIt.I<ApiBaseHelper>().updateToken(
-        AppStrings.tokenKey(user.token ?? ''),
+        AppStrings.tokenKey(this.user?.token ?? ''),
       );
     }
 
     // Update OneSignal user data
-    OneSignalService.setUserData(phoneNumber: user.phoneNumber);
+    OneSignalService.setUserData(phoneNumber: this.user?.phoneNumber);
   }
 
   @override

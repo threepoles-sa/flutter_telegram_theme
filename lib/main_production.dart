@@ -37,6 +37,7 @@ import 'package:three_poles_core_app/widgets/language_resolver_initializer.dart'
 /// and initializes Sentry for error tracking.
 /// Finally, it runs the app and removes the native splash screen.
 void main() async {
+  mainFlavor = Flavor.production;
   flavor = Flavor.production;
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   // ignore: prefer_const_constructors

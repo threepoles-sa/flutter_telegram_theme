@@ -5,7 +5,7 @@ import 'package:salon_template/constants/app_strings.dart';
 /// ShareekMobile implementation of [StoreDataService]
 /// Uses Hive for persistent storage
 class ShareekStoreDataService extends StoreDataService {
-  static const String _boxName = AppStrings.moduleConfigStorageBoxName;
+  static final String _boxName = AppStrings.moduleConfigStorageBoxName;
   Box? _box;
 
   Future<Box> _getBox() async {

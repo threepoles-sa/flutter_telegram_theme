@@ -26,6 +26,7 @@ import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/modules/env_management/env_management_service.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
@@ -657,9 +658,18 @@ class _IntroViewState extends State<IntroView>
       }
     }
 
+    // final values may already have been modified by the repository, but
+    // reapply overrides here to guard against any edge case (e.g. fallback
+    // logic above or manual mutation) where the data isn't touched.
+    final EnvManagementService _env = EnvManagementService.instance;
+    final User? finalUser = (authSettings?.activeUserId.isNotBlank ?? false)
+        ? (user == null ? null : _env.applyUser(user!))
+        : null;
+    final Salon? finalSalon = salon == null ? null : _env.applySalon(salon!);
+
     return (
-      user: authSettings?.activeUserId.isNotBlank ?? false ? user : null,
-      salon: salon,
+      user: finalUser,
+      salon: finalSalon,
       salonSettings: salonSettings,
     );
   }
@@ -1348,12 +1358,27 @@ class _IntroViewState extends State<IntroView>
         }
       }
 
+      // Apply any active env overrides to the data we just fetched. The
+      // repository methods already attempt to apply overrides, but there are a
+      // couple of edge cases (fallback path during token refresh, manual
+      // placeholder salon injection below) where we might inadvertently end up
+      // with original values. Guarding here ensures the app always starts with
+      // the correct runtime state regardless of how the user/salon objects were
+      // obtained.
+      final EnvManagementService _env = EnvManagementService.instance;
+      final User? effectiveUser = userData.user == null
+          ? null
+          : _env.applyUser(userData.user!);
+      final Salon? effectiveSalon = userData.salon == null
+          ? null
+          : _env.applySalon(userData.salon!);
+
       final AppServicesImplementation appServices = AppServicesImplementation(
         cacheBase: coreServices.cacheBase,
         deviceId: deviceId,
         authSettings: effectiveAuthSettings,
-        user: userData.user,
-        salon: userData.salon,
+        user: effectiveUser,
+        salon: effectiveSalon,
         salonSettings: userData.salonSettings,
       );
 

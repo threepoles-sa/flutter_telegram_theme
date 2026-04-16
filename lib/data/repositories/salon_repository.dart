@@ -13,6 +13,7 @@ import 'package:salon_template/data/models/location/salon_neighborhood.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/modules/env_management/env_management_service.dart';
 import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
@@ -222,6 +223,9 @@ class SalonRepository extends AbstractRepository {
   ///
   /// Returns the salon data.
   Future<Either<ApiException, Salon>> getSalon(int salonId) async {
+    final EnvManagementService envManagementService =
+        EnvManagementService.instance;
+
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(endpoint: '$salonsEndpoint/$salonId')
@@ -230,10 +234,14 @@ class SalonRepository extends AbstractRepository {
       if (response['data'] != null) {
         // Support both JSON:API (data+relationships) and legacy map shapes.
         try {
-          return Right<ApiException, Salon>(Salon.fromResponse(response));
+          return Right<ApiException, Salon>(
+            envManagementService.applySalon(Salon.fromResponse(response)),
+          );
         } catch (_) {
           return Right<ApiException, Salon>(
-            Salon.fromMap(Map<String, dynamic>.from(response['data'])),
+            envManagementService.applySalon(
+              Salon.fromMap(Map<String, dynamic>.from(response['data'])),
+            ),
           );
         }
       } else {
@@ -486,6 +494,10 @@ class SalonRepository extends AbstractRepository {
 
           organizations = updatedOrganizations;
         }
+
+        organizations = EnvManagementService.instance.applyOrganizations(
+          organizations,
+        );
 
         return Right<ApiException, List<Organization>>(organizations);
       }
@@ -1216,10 +1228,20 @@ class SalonRepository extends AbstractRepository {
   /// Uses the /shifts/ endpoint which returns only salon shifts.
   Future<Either<ApiException, List<WeekDay>>> getSalonWorkingHours() async {
     final String endpoint = Endpoints.shifts;
+    final EnvManagementService envManagementService =
+        EnvManagementService.instance;
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
-        return await _localSalonDataSource.getCachedWorkingHours();
+        final Either<ApiException, List<WeekDay>> cachedWorkingHours =
+            await _localSalonDataSource.getCachedWorkingHours();
+        return cachedWorkingHours.fold(
+          (ApiException error) => Left<ApiException, List<WeekDay>>(error),
+          (List<WeekDay> data) => Right<ApiException, List<WeekDay>>(
+            envManagementService.applyWorkingHours(data),
+          ),
+        );
       }
 
       final Map<String, dynamic> response = await apiBaseHelper
@@ -1420,6 +1442,8 @@ class SalonRepository extends AbstractRepository {
             }
             weekDays = rotated;
           }
+
+          weekDays = envManagementService.applyWorkingHours(weekDays);
 
           logger.i('Fetched working hours: $weekDays');
 
