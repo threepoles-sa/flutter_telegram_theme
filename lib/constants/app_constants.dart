@@ -152,6 +152,20 @@ const Color kPrimaryColorDark = kDarkGreenColor;
 const Color kPrimaryColorAlt = Color(0xFFDFEDEB);
 const Color kOnBoardingPrimaryColor = Color(0xFF111828);
 
+// Promo/Elevated button gradient colors
+const Color kAIGradientStart = Color(0xFFFFFA8C);
+const Color kAIGradientMiddle = Color(0xFF923ED5);
+const Color kAIGradientEnd = Color(0xFF3BC5D8);
+
+const Gradient kAIButtonGradient = LinearGradient(
+  // 97.09deg maps to pointing right and slightly down
+  begin: Alignment(-0.99, -0.12),
+  end: Alignment(0.99, 0.12),
+  colors: <Color>[kAIGradientStart, kAIGradientMiddle, kAIGradientEnd],
+  // -8.52%, 55.26%, 120.37%
+  stops: <double>[-0.0852, 0.5526, 1.2037],
+);
+
 // Secondary colors
 const Color kSecondaryColor = kDarkWhiteColor;
 

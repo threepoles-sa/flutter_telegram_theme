@@ -1774,6 +1774,21 @@
   "edit_all": "I-edit Lahat",
   "bulk_edit": "Bulk Edit",
   "bulk_edit_services_and_packages": "Maramihang pag-edit ng mga serbisyo at package",
+  "invoice_templates": {
+    "title": "Mga template ng invoice",
+    "description": "Lumikha at pamahalaan ang mga template ng invoice",
+    "empty": "Walang mga template ng invoice pa",
+    "create": "Lumikha ng template ng invoice",
+    "example_not_ready": "Hindi pa handa ang halimbawa ng invoice template",
+    "saved_success": "Matagumpay na na-save ang invoice template"
+  },
+  "custom_templates": {
+    "title": "Mga pasadyang template",
+    "singular": "Pasadyang template",
+    "description": "Lumikha at pamahalaan ang mga pasadyang template",
+    "empty": "Walang mga pasadyang template pa",
+    "create": "Lumikha ng pasadyang template"
+  },
   "import_from_excel": "Mag-import mula sa Excel",
   "export_to_excel": "I-export sa Excel",
   "export": "I-export",

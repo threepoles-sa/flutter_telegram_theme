@@ -1838,6 +1838,21 @@
   "edit_all": "تعديل الكل",
   "bulk_edit": "تعديل جماعي",
   "bulk_edit_services_and_packages": "تعديل الخدمات والباقات بشكل جماعي",
+  "invoice_templates": {
+    "title": "نماذج فواتير",
+    "description": "إنشاء وإدارة قوالب الفواتير",
+    "empty": "لا توجد قوالب فواتير بعد",
+    "create": "إنشاء قالب فاتورة",
+    "example_not_ready": "مثال قالب الفاتورة غير جاهز بعد",
+    "saved_success": "تم حفظ قالب الفاتورة بنجاح"
+  },
+  "custom_templates": {
+    "title": "نموذج مخصص",
+    "singular": "نموذج مخصص",
+    "description": "إنشاء وإدارة القوالب المخصصة",
+    "empty": "لا توجد قوالب مخصصة بعد",
+    "create": "إنشاء قالب مخصص"
+  },
   "import_from_excel": "استيراد من اكسل",
   "export_to_excel": "تصدير إلى ملف اكسل",
   "export": "تصدير",

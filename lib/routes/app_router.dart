@@ -70,6 +70,8 @@ import 'package:salon_template/modules/shareek_whats/shareek_whats_chat_view.dar
 import 'package:salon_template/modules/shareek_whats/shareek_whats_config/shareek_whats_config_view.dart';
 import 'package:salon_template/modules/shareek_whats/shareek_whats_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
+import 'package:salon_template/modules/custom_templates/custom_templates_view.dart';
+import 'package:salon_template/modules/invoice_templates/invoice_templates_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/modules/terms_conditions/terms_and_conditions_view.dart';
 import 'package:salon_template/routes/deep_links.dart';
@@ -433,6 +435,14 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: ShareekWhatsRoute.page, path: DeepLinks.shareekWhats),
         AutoRoute(page: CampaignRoute.page, path: DeepLinks.campaign),
         AutoRoute(page: AppearanceRoute.page, path: DeepLinks.appearance),
+        AutoRoute(
+          page: InvoiceTemplatesRoute.page,
+          path: DeepLinks.invoiceTemplates,
+        ),
+        AutoRoute(
+          page: CustomTemplatesRoute.page,
+          path: DeepLinks.customTemplates,
+        ),
       ],
     ),
   ];

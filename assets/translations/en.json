@@ -1838,6 +1838,21 @@
   "edit_all": "Edit All",
   "bulk_edit": "Bulk Edit",
   "bulk_edit_services_and_packages": "Bulk edit services & packages",
+  "invoice_templates": {
+    "title": "Invoice templates",
+    "description": "Create and manage invoice templates",
+    "empty": "No invoice templates yet",
+    "create": "Create invoice template",
+    "example_not_ready": "Invoice template example is not ready yet",
+    "saved_success": "Invoice template saved successfully"
+  },
+  "custom_templates": {
+    "title": "Custom templates",
+    "singular": "Custom template",
+    "description": "Create and manage custom templates",
+    "empty": "No custom templates yet",
+    "create": "Create custom template"
+  },
   "import_from_excel": "Import from Excel",
   "export_to_excel": "Export to Excel",
   "export": "Export",

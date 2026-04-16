@@ -10,7 +10,7 @@ class AppearanceState extends Equatable {
     this.originalSettings = AppearanceSettings.empty,
     this.pendingLogoImage,
     this.pendingGalleryImages = const <PlatformFile>[],
-    this.removedGalleryIds = const <int>[],
+    this.removedGalleryIds = const <String>[],
     this.requestStatus = RequestStatus.initial,
     this.saveStatus = RequestStatus.initial,
     this.errorMessage,
@@ -27,7 +27,7 @@ class AppearanceState extends Equatable {
   final AppearanceSettings originalSettings;
   final PlatformFile? pendingLogoImage;
   final List<PlatformFile> pendingGalleryImages;
-  final List<int> removedGalleryIds;
+  final List<String> removedGalleryIds;
   final RequestStatus requestStatus;
   final RequestStatus saveStatus;
   final String? errorMessage;
@@ -76,7 +76,7 @@ class AppearanceState extends Equatable {
     AppearanceSettings? originalSettings,
     PlatformFile? pendingLogoImage,
     List<PlatformFile>? pendingGalleryImages,
-    List<int>? removedGalleryIds,
+    List<String>? removedGalleryIds,
     RequestStatus? requestStatus,
     RequestStatus? saveStatus,
     String? errorMessage,

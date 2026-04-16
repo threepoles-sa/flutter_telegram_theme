@@ -2116,6 +2116,17 @@ abstract class LocaleKeys {
   static const bulk_edit = 'bulk_edit';
   static const bulk_edit_services_and_packages =
       'bulk_edit_services_and_packages';
+  static const invoice_templates_title = 'invoice_templates.title';
+  static const invoice_templates_description = 'invoice_templates.description';
+  static const invoice_templates_empty = 'invoice_templates.empty';
+  static const invoice_templates_create = 'invoice_templates.create';
+  static const invoice_templates = 'invoice_templates';
+  static const custom_templates_title = 'custom_templates.title';
+  static const custom_templates_singular = 'custom_templates.singular';
+  static const custom_templates_description = 'custom_templates.description';
+  static const custom_templates_empty = 'custom_templates.empty';
+  static const custom_templates_create = 'custom_templates.create';
+  static const custom_templates = 'custom_templates';
   static const import_from_excel = 'import_from_excel';
   static const export_to_excel = 'export_to_excel';
   static const export = 'export';

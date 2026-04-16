@@ -1,0 +1,106 @@
+{
+    "id": "invoice_template",
+    "name": "Reservation Invoice A4",
+    "settings": {
+        "pageFormat": "a4",
+        "language": "ar",
+        "primaryColor": "#AFD3CE",
+        "footerLogoImage": "assets/images/Shareek_titled_logo.png"
+    },
+    "header": [
+        {
+            "type": "reservation_header",
+            "logo_height": 100,
+            "logo_spacing": 8,
+            "salon_name_font_size": 20,
+            "salon_name_color": "#064E3B",
+            "salon_name_spacing": 4,
+            "title_font_size": 22,
+            "title_color": "#000000",
+            "title_spacing": 4,
+            "subtitle_font_size": 12,
+            "subtitle_color": "#6B7280"
+        },
+        {
+            "type": "vertical_space",
+            "height": 18
+        }
+    ],
+    "content": [
+        {
+            "type": "reservation_items_section",
+            "header_background_color": "#D0E4E1",
+            "border_color": "#E5E7EB",
+            "row_border_width": 1,
+            "service_name_label": "service_name",
+            "service_price_label": "service_price",
+            "discount_label": "الخصم",
+            "header_font_size": 13,
+            "row_font_size": 12,
+            "column_spacing": 16
+        },
+        {
+            "type": "vertical_space",
+            "height": 48
+        },
+        {
+            "type": "reservation_summary_section",
+            "width": 300,
+            "border_color": "#E5E7EB",
+            "border_radius": 4,
+            "total_background_color": "#ffffff",
+            "subtotal_label": "المجموع",
+            "discount_label": "الخصم",
+            "discount_label_color": "#6B7280",
+            "discount_value_color": "#6B7280",
+            "total_before_tax_label": "الإجمالي قبل الضريبة",
+            "tax_label": "الضريبة",
+            "cash_label": "cash",
+            "card_label": "credit_card",
+            "total_label": "الإجمالي",
+            "total_font_size": 14
+        },
+        {
+            "type": "vertical_space",
+            "height": 18
+        },
+        {
+            "type": "reservation_meta_section",
+            "specialist_label": "created_by",
+            "font_size": 13,
+            "font_weight": "normal",
+            "color": "#000000"
+        }
+    ],
+    "footer": [
+        {
+            "type": "text",
+            "value": "شكراً لزيارتكم.",
+            "font_size": 16,
+            "font_weight": "bold",
+            "text_align": "center",
+            "color": "#59A096"
+        },
+        {
+            "type": "vertical_space",
+            "height": 30
+        },
+        {
+            "type": "text",
+            "value": "مدعوم بواسطة",
+            "font_size": 14,
+            "font_weight": "bold",
+            "text_align": "center",
+            "color": "#000000"
+        },
+        {
+            "type": "vertical_space",
+            "height": 8
+        },
+        {
+            "type": "image",
+            "source": "footer_logo",
+            "height": 64
+        }
+    ]
+}

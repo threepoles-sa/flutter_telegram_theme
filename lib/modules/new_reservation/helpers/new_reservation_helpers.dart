@@ -263,15 +263,19 @@ final class NewReservationHelpers {
     required String currency,
     required Reservation reservation,
     required bool isEdit,
-  }) async => CustomBottomSheet.showReservationSuccessSheet(
-    context: context,
-    appRouter: appRouter,
-    appServices: appServices,
-    specialist: specialist,
-    currency: currency,
-    reservation: reservation,
-    isEdit: isEdit,
-  );
+  }) async {
+    final invoiceTemplate = await InvoiceTemplateType.loadSelectedTemplate();
+    return CustomBottomSheet.showReservationSuccessSheet(
+      context: context,
+      appRouter: appRouter,
+      appServices: appServices,
+      specialist: specialist,
+      currency: currency,
+      reservation: reservation,
+      isEdit: isEdit,
+      invoiceTemplate: invoiceTemplate,
+    );
+  }
 
   /// Centralized handler for payment-sheet confirmations.
   ///

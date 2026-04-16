@@ -64,6 +64,8 @@ final class DeepLinks {
   static const String shareekWhatsConfig = 'bot-config';
   static const String reservationWebsiteManagement = 'appointment-website';
   static const String appearance = 'appearance';
+  static const String invoiceTemplates = 'invoice-templates';
+  static const String customTemplates = 'custom-templates';
   static const String branches = 'branches';
   static const String joinSalon = 'join_salon';
   static const String publicRegistration = '/join';

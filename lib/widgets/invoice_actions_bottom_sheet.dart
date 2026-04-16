@@ -17,11 +17,13 @@ import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
 class InvoiceActionsBottomSheet extends StatefulWidget {
   final Uint8List pdfBytes;
+  final Uint8List? miniPdfBytes;
   final String reservationId;
 
   const InvoiceActionsBottomSheet({
     required this.pdfBytes,
     required this.reservationId,
+    this.miniPdfBytes,
     super.key,
   });
 
@@ -99,9 +101,11 @@ class _InvoiceActionsBottomSheetState extends State<InvoiceActionsBottomSheet> {
         AnalyticsEvent(ShareekEventTags.instance.printInvoiceClicked),
       );
     }
+    // Use the mini (receipt-sized) PDF for printing when available
+    final Uint8List bytesToPrint = widget.miniPdfBytes ?? widget.pdfBytes;
     try {
       await Printing.layoutPdf(
-        onLayout: (PdfPageFormat format) async => widget.pdfBytes,
+        onLayout: (PdfPageFormat format) async => bytesToPrint,
       ).timeout(const Duration(seconds: 20));
     } on TimeoutException catch (_) {
       if (context.mounted) {

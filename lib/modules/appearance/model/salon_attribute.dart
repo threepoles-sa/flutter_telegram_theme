@@ -8,8 +8,7 @@ class SalonAttribute extends Equatable {
     required this.attributeValue,
     this.id,
   });
-
-  final int? id;
+  final String? id;
   final String attributeName;
   final String attributeValue;
 
@@ -18,12 +17,13 @@ class SalonAttribute extends Equatable {
   static const String slugKey = 'slug';
   static const String primaryColorKey = 'salon_primary_color';
   static const String googlePlaceIdKey = 'google_place_id';
+  static const String invoiceTemplateIdKey = 'invoice_template_id-test2';
 
   static String colorToHex(Color color) =>
       '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
 
   factory SalonAttribute.fromJson(Map<String, dynamic> json) => SalonAttribute(
-    id: json['id'] as int?,
+    id: json['id']?.toString(),
     attributeName: json['attribute_name'] as String? ?? '',
     attributeValue: json['attribute_value'] as String? ?? '',
   );
@@ -40,7 +40,7 @@ class SalonAttribute extends Equatable {
   };
 
   SalonAttribute copyWith({
-    int? id,
+    String? id,
     String? attributeName,
     String? attributeValue,
   }) => SalonAttribute(
@@ -69,5 +69,10 @@ extension SalonAttributeListX on List<SalonAttribute> {
   SalonAttribute? get primaryColor => where(
     (SalonAttribute attr) =>
         attr.attributeName == SalonAttribute.primaryColorKey,
+  ).firstOrNull;
+
+  SalonAttribute? get invoiceTemplateId => where(
+    (SalonAttribute attr) =>
+        attr.attributeName == SalonAttribute.invoiceTemplateIdKey,
   ).firstOrNull;
 }

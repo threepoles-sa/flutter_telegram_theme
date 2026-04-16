@@ -320,6 +320,22 @@ class CreatePostRouteArgs {
 }
 
 /// generated route for
+/// [CustomTemplatesView]
+class CustomTemplatesRoute extends PageRouteInfo<void> {
+  const CustomTemplatesRoute({List<PageRouteInfo>? children})
+    : super(CustomTemplatesRoute.name, initialChildren: children);
+
+  static const String name = 'CustomTemplatesRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const CustomTemplatesView();
+    },
+  );
+}
+
+/// generated route for
 /// [EnvManagementView]
 class EnvManagementRoute extends PageRouteInfo<void> {
   const EnvManagementRoute({List<PageRouteInfo>? children})
@@ -763,6 +779,22 @@ class InvitationRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const InvitationView();
+    },
+  );
+}
+
+/// generated route for
+/// [InvoiceTemplatesView]
+class InvoiceTemplatesRoute extends PageRouteInfo<void> {
+  const InvoiceTemplatesRoute({List<PageRouteInfo>? children})
+    : super(InvoiceTemplatesRoute.name, initialChildren: children);
+
+  static const String name = 'InvoiceTemplatesRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const InvoiceTemplatesView();
     },
   );
 }

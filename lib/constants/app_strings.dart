@@ -146,6 +146,7 @@ final class AppStrings {
   static const String giftIcon = 'assets/images/icons/noto-v1_wrapped-gift.svg';
   static const String mingCutInviteIcon =
       'assets/images/icons/mingcute_invite-line.svg';
+  static const String magicWandIcon = 'assets/images/icons/MagicWand.svg';
 
   // Additional icons present in assets/images/icons but not previously exposed
   static const String clarityDateSolidIcon =
@@ -183,13 +184,6 @@ final class AppStrings {
 
   static const String orderIcon = 'assets/images/icons/order.svg';
 
-  static const String almaraiFontPath =
-      'assets/fonts/Almarai/Almarai-Regular.ttf';
-  static const String almaraiBoldFontPath =
-      'assets/fonts/Almarai/Almarai-Bold.ttf';
-  static const String almaraiExtraBoldFontPath =
-      'assets/fonts/Almarai/Almarai-ExtraBold.ttf';
-
   // DinNext font family (used in some UI elements)
   static const String dinNextRegularFontPath =
       'assets/fonts/DinNext/DinNext-REGULAR.otf';
@@ -201,7 +195,6 @@ final class AppStrings {
       'assets/fonts/DinNext/DinNext-LIGHT.otf';
   static const String dinNextUltraLightFontPath =
       'assets/fonts/DinNext/DinNext-ULTRALIGHT.otf';
-
   /*
   * Salon settings keys
   * */

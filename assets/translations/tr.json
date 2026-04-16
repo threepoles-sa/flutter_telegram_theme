@@ -1773,6 +1773,21 @@
   "edit_all": "Tümünü Düzenle",
   "bulk_edit": "Toplu Düzenleme",
   "bulk_edit_services_and_packages": "Hizmet ve paketleri toplu düzenle",
+  "invoice_templates": {
+    "title": "Fatura şablonları",
+    "description": "Fatura şablonları oluşturun ve yönetin",
+    "empty": "Henüz fatura şablonu yok",
+    "create": "Fatura şablonu oluştur",
+    "example_not_ready": "Fatura şablonu örneği henüz hazır değil",
+    "saved_success": "Fatura şablonu başarıyla kaydedildi"
+  },
+  "custom_templates": {
+    "title": "Özel şablonlar",
+    "singular": "Özel şablon",
+    "description": "Özel şablonlar oluşturun ve yönetin",
+    "empty": "Henüz özel şablon yok",
+    "create": "Özel şablon oluştur"
+  },
   "import_from_excel": "Excel'den İçe Aktar",
   "export_to_excel": "Excel'e Aktar",
   "export": "Dışa Aktar",

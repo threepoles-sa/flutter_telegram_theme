@@ -73,8 +73,10 @@ class AppearanceCubit extends Cubit<AppearanceState> {
 
           // Extract dominant colors in the background after showing data
           if (settings.logoUrl != null && settings.logoUrl!.isNotEmpty) {
-            _extractColorsFromProvider(NetworkImage(settings.logoUrl!),
-                checkForSourceMatch: true);
+            _extractColorsFromProvider(
+              NetworkImage(settings.logoUrl!),
+              checkForSourceMatch: true,
+            );
           }
         },
       );
@@ -131,8 +133,10 @@ class AppearanceCubit extends Cubit<AppearanceState> {
         return;
       }
 
-      await _extractColorsFromProvider(imageProvider,
-          checkForSourceMatch: false);
+      await _extractColorsFromProvider(
+        imageProvider,
+        checkForSourceMatch: false,
+      );
     } else {
       emit(
         state.copyWith(
@@ -374,15 +378,17 @@ class AppearanceCubit extends Cubit<AppearanceState> {
     }
   }
 
-  void removeExistingGalleryImage(int attributeId) {
-    final List<int> updatedRemovedIds = List<int>.from(state.removedGalleryIds)
-      ..add(attributeId);
+  void removeExistingGalleryImage(String attributeId) {
+    final List<String> updatedRemovedIds = List<String>.from(
+      state.removedGalleryIds,
+    )..add(attributeId);
     emit(state.copyWith(removedGalleryIds: updatedRemovedIds));
   }
 
-  void restoreGalleryImage(int attributeId) {
-    final List<int> updatedRemovedIds = List<int>.from(state.removedGalleryIds)
-      ..remove(attributeId);
+  void restoreGalleryImage(String attributeId) {
+    final List<String> updatedRemovedIds = List<String>.from(
+      state.removedGalleryIds,
+    )..remove(attributeId);
     emit(state.copyWith(removedGalleryIds: updatedRemovedIds));
   }
 
@@ -398,11 +404,9 @@ class AppearanceCubit extends Cubit<AppearanceState> {
     }
     emit(
       state.copyWith(
-        settings: state.settings.copyWith(
-          galleryAttributes: reorderedExisting,
-        ),
+        settings: state.settings.copyWith(galleryAttributes: reorderedExisting),
         pendingGalleryImages: reorderedPending,
-        removedGalleryIds: <int>[],
+        removedGalleryIds: <String>[],
       ),
     );
   }
@@ -520,7 +524,8 @@ class AppearanceCubit extends Cubit<AppearanceState> {
           emit(
             state.copyWith(
               saveStatus: RequestStatus.failure,
-              errorMessage: uploadErrorMessage ?? LocaleKeys.error_happened.tr(),
+              errorMessage:
+                  uploadErrorMessage ?? LocaleKeys.error_happened.tr(),
             ),
           );
           return;
@@ -534,7 +539,7 @@ class AppearanceCubit extends Cubit<AppearanceState> {
           saveStatus: RequestStatus.success,
           clearPendingLogoImage: true,
           pendingGalleryImages: <PlatformFile>[],
-          removedGalleryIds: <int>[],
+          removedGalleryIds: <String>[],
         ),
       );
     } catch (e, s) {
