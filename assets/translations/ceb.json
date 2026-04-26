@@ -1809,5 +1809,13 @@
   "add_services_count": "Idugang ang {} Serbisyo",
   "select_column": "Pilia ang Kolum",
   "service_duration": "Gidugayon sa Serbisyo",
-  "package_duration": "Gidugayon sa Pakete"
+  "package_duration": "Gidugayon sa Pakete",
+  "ratings": "Mga Rating",
+  "salon_ratings": "Salon",
+  "specialist_ratings": "Mga Espesyalista",
+  "service_ratings": "Mga Serbisyo",
+  "no_ratings_yet": "Wala pay mga rating",
+  "anonymous": "Wala mailhi",
+  "ratings_summary_title": "Sumaryo sa mga Rating",
+  "ai_summary_subtitle": "Awtomatikong nahimo nga sumaryo pinaagi sa AI"
 }

@@ -1873,5 +1873,13 @@
   "add_services_count": "Add {} Services",
   "select_column": "Select column",
   "service_duration": "Service Duration",
-  "package_duration": "Package Duration"
+  "package_duration": "Package Duration",
+  "ratings": "Ratings",
+  "salon_ratings": "Salon",
+  "specialist_ratings": "Specialists",
+  "service_ratings": "Services",
+  "no_ratings_yet": "No ratings yet",
+  "anonymous": "Anonymous",
+  "ratings_summary_title": "Ratings Summary",
+  "ai_summary_subtitle": "Automatically generated summary by AI"
 }

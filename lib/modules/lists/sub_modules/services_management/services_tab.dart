@@ -190,6 +190,19 @@ class ServicesTab extends StatelessWidget {
                           ),
                         ),
                       ),
+                      subTitle2: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          const Icon(Icons.star_rounded, color: Colors.amber, size: 16),
+                          const SizedBox(width: 4),
+                          Text(
+                            '4.8',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: appColors.onSurfaceSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
                       trailing:
                           PermissionHelper.hasPermission(
                             PermissionKey.editService,
@@ -339,6 +352,19 @@ class ServicesTab extends StatelessWidget {
                     fontWeight: FontWeight.w400,
                   ),
                 ),
+              ),
+              subTitle2: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const Icon(Icons.star_rounded, color: Colors.amber, size: 16),
+                  const SizedBox(width: 4),
+                  Text(
+                    '4.8',
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: appColors.onSurfaceSecondary,
+                    ),
+                  ),
+                ],
               ),
               trailing:
                   PermissionHelper.hasPermission(PermissionKey.editService)

@@ -1808,5 +1808,13 @@
   "add_services_count": "{} Hizmet Ekle",
   "select_column": "Sütun Seç",
   "service_duration": "Hizmet Süresi",
-  "package_duration": "Paket Süresi"
+  "package_duration": "Paket Süresi",
+  "ratings": "Değerlendirmeler",
+  "salon_ratings": "Salon",
+  "specialist_ratings": "Uzmanlar",
+  "service_ratings": "Hizmetler",
+  "no_ratings_yet": "Henüz değerlendirme yok",
+  "anonymous": "Anonim",
+  "ratings_summary_title": "Değerlendirme Özeti",
+  "ai_summary_subtitle": "Yapay Zeka tarafından otomatik olarak oluşturulan özet"
 }

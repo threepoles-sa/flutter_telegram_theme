@@ -1228,6 +1228,14 @@ class ListsView extends StatelessWidget {
                                     );
                                   },
                                 ),
+
+                              // Ratings management
+                              PatternGridTile(
+                                icon: Icons.star_outline_rounded,
+                                title: LocaleKeys.ratings.tr(),
+                                onTap: () =>
+                                    context.router.push(const RatingsRoute()),
+                              ),
                             ],
                           ),
                         ),

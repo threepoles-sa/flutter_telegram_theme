@@ -1871,5 +1871,13 @@
   "no_data_in_file": "لا توجد بيانات في الملف",
   "imported_services_preview": "الخدمات المستوردة",
   "add_services_count": "إضافة {} خدمات",
-  "select_column": "اختر العمود"
+  "select_column": "اختر العمود",
+  "ratings": "التقييمات",
+  "salon_ratings": "الصالون",
+  "specialist_ratings": "المتخصصين",
+  "service_ratings": "الخدمات",
+  "no_ratings_yet": "لا توجد تقييمات بعد",
+  "anonymous": "مجهول",
+  "ratings_summary_title": "ملخص التقييمات",
+  "ai_summary_subtitle": "ملخص منشئ أوتماتيكا بواسطة الذكاء الاصطناعي"
 }

@@ -2147,4 +2147,10 @@ abstract class LocaleKeys {
   static const imported_services_preview = 'imported_services_preview';
   static const add_services_count = 'add_services_count';
   static const select_column = 'select_column';
+  static const ratings = 'ratings';
+  static const salon_ratings = 'salon_ratings';
+  static const specialist_ratings = 'specialist_ratings';
+  static const service_ratings = 'service_ratings';
+  static const no_ratings_yet = 'no_ratings_yet';
+  static const anonymous = 'anonymous';
 }

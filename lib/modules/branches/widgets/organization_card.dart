@@ -275,6 +275,22 @@ class _OrganizationRow extends StatelessWidget {
                 ),
 
               // Salon rating
+              const SizedBox(height: 4),
+              Skeleton.leaf(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    const Icon(Icons.star_rounded, color: Colors.amber, size: 16),
+                    const SizedBox(width: 4),
+                    Text(
+                      '4.5',
+                      style: appTextStyles.labelMedium.copyWith(
+                        color: appColors.onSurfaceSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

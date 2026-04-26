@@ -499,6 +499,19 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                                           roles:
                                                                               specialist.roles,
                                                                         ),
+                                                                        subTitle2: Row(
+                                                                          mainAxisSize: MainAxisSize.min,
+                                                                          children: <Widget>[
+                                                                            const Icon(Icons.star_rounded, color: Colors.amber, size: 16),
+                                                                            const SizedBox(width: 4),
+                                                                            Text(
+                                                                              '4.9',
+                                                                              style: textTheme.bodyMedium?.copyWith(
+                                                                                color: context.appColors.onSurfaceSecondary,
+                                                                              ),
+                                                                            ),
+                                                                          ],
+                                                                        ),
                                                                         trailing:
                                                                             BlocBuilder<
                                                                               SpecialistsManagementCubit,

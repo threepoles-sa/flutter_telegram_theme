@@ -2107,6 +2107,22 @@ class PurchasesManagementRouteArgs {
 }
 
 /// generated route for
+/// [RatingsView]
+class RatingsRoute extends PageRouteInfo<void> {
+  const RatingsRoute({List<PageRouteInfo>? children})
+    : super(RatingsRoute.name, initialChildren: children);
+
+  static const String name = 'RatingsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const RatingsView();
+    },
+  );
+}
+
+/// generated route for
 /// [ReportsView]
 class ReportsRoute extends PageRouteInfo<void> {
   const ReportsRoute({List<PageRouteInfo>? children})

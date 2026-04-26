@@ -1809,5 +1809,13 @@
   "add_services_count": "Magdagdag ng {} Serbisyo",
   "select_column": "Pumili ng Kolum",
   "service_duration": "Tagal ng Serbisyo",
-  "package_duration": "Tagal ng Pakete"
+  "package_duration": "Tagal ng Pakete",
+  "ratings": "Mga Rating",
+  "salon_ratings": "Salon",
+  "specialist_ratings": "Mga Espesyalista",
+  "service_ratings": "Mga Serbisyo",
+  "no_ratings_yet": "Wala pang mga rating",
+  "anonymous": "Hindi kilala",
+  "ratings_summary_title": "Buod ng mga Rating",
+  "ai_summary_subtitle": "Awtomatikong binuong buod ng AI"
 }

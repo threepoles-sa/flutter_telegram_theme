@@ -1811,5 +1811,13 @@
   "add_services_count": "Ajouter {} services",
   "select_column": "Sélectionner une colonne",
   "service_duration": "Durée du service",
-  "package_duration": "Durée du forfait"
+  "package_duration": "Durée du forfait",
+  "ratings": "Évaluations",
+  "salon_ratings": "Salon",
+  "specialist_ratings": "Spécialistes",
+  "service_ratings": "Services",
+  "no_ratings_yet": "Aucune évaluation pour le moment",
+  "anonymous": "Anonyme",
+  "ratings_summary_title": "Résumé des avis",
+  "ai_summary_subtitle": "Résumé généré automatiquement par l'IA"
 }
